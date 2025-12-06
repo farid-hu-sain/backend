@@ -1,16 +1,16 @@
 import type { Request, Response } from "express"
 import { errorResponse, successResponse } from "../utils/response"
-import { createProduct, deleteProduct, getAllProducts, getProductById, searchProduct, updateProduct } from "../services/product.service"
+import { createUser, deleteUser, getAllUsers, getUserById, searchUser, updateUser } from "../services/product.service"
 
 export const getAll =  (_req: Request, res: Response) => {
-    const {products, total} = getAllProducts()
+    const {users, total} = getAllUsers()
 
     successResponse(
         res,
-        'Produk berhasil ditambahkan',
+        'User berhasil ditambahkan',
         {
                 jumlah: total,
-                data: products
+                data: users
         }
     )
 }
@@ -23,12 +23,12 @@ export const getByID = (req: Request, res: Response) => {
         )
     }
 
-    const product = getProductById(req.params.id)
+    const product = getUserById(req.params.id)
     
 
     successResponse(
       res,
-      "produk sudah diambil",
+      "user sudah diambil",
       product
    )
 }
@@ -36,7 +36,7 @@ export const getByID = (req: Request, res: Response) => {
 export const search = (req: Request, res: Response) => {
   const { name, max_price, min_price } = req.query;
 
-  const result = searchProduct(name?.toString(), max_price?.toString(), min_price?.toString())
+  const result = searchUser(name?.toString(), max_price?.toString(), min_price?.toString())
 
   res.json({
     success: true,
@@ -45,14 +45,14 @@ export const search = (req: Request, res: Response) => {
 }
 
 export const create = (req: Request, res: Response ) => {
-const { nama, deskripsi, harga } = req.body
+const { nama, asal, pekerjaan, umur } = req.body
 
-    const products = createProduct(nama, deskripsi, harga)
+    const users = createUser(nama, asal, pekerjaan, umur)
 
   successResponse(
     res,
-    "produk berhasil ditambakan",
-    products,
+    "user berhasil ditambakan",
+    users,
     null,
     201
   )
@@ -60,21 +60,21 @@ const { nama, deskripsi, harga } = req.body
 }
 
 export const update = (req: Request, res: Response) => {
-  const product = updateProduct(req.params.id!, req.body)
+  const product = updateUser(req.params.id!, req.body)
 
   successResponse(
     res,
-    "produk berhasil di update",
+    "user berhasil di update",
     product
   );
 }
 
 export const remove =  (req: Request, res: Response) => {
-  const deleted = deleteProduct(req.params.id!)
+  const deleted = deleteUser(req.params.id!)
 
   res.json({
     success: true,
-    message: "Produk berhasil dihapus",
+    message: "User berhasil dihapus",
     data: deleted[0]
   });
 }

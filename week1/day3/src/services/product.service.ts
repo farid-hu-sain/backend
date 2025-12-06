@@ -1,22 +1,22 @@
-import { products } from "../models/product.model"
+import { users } from "../models/product.model";
 
-export const getAllProducts = () => {
-    return { products: products, total: products.length }
+export const getAllUsers = () => {
+    return { users: users, total: users.length }
 }
 
-export const getProductById = (id: string) => { const numId = parseInt(id); 
+export const getUserById = (id: string) => { const numId = parseInt(id); 
 
-const product = products.find(p => p.id === numId);
+const user = users.find(p => p.id === numId);
 
-    if (!product) {
-     throw new Error ('produk tidak ditemukan')
+    if (!user) {
+     throw new Error ('User tidak ditemukan')
     }
 
-return product
+return user
 }
 
-export const searchProduct = (name? : string, min_price? : string, max_price? : string) => {
-    let result = products;
+export const searchUser = (name? : string, min_age? : string, max_age? : string) => {
+    let result = users;
     
       if (name) {
         result = result.filter(p => 
@@ -24,50 +24,51 @@ export const searchProduct = (name? : string, min_price? : string, max_price? : 
         );
       }
     
-      if (max_price) {
-        result = result.filter(p => p.harga <= Number(max_price));
+      if (max_age) {
+        result = result.filter(p => p.umur <= Number(max_age));
       }
     
-      if (min_price) {
-        result = result.filter(p => p.harga >= Number (min_price))
+      if (min_age) {
+        result = result.filter(p => p.umur >= Number (min_age))
       }
     return result
 }
 
-export const createProduct =  (nama: string, deskripsi: string, harga: number) => {
-    const newProduct  ={
-        id: products.length + 1,
+export const createUser =  (nama: string, asal: string, pekerjaan: string, umur: number) => {
+    const newUser  ={
+        id: users.length + 1,
         nama,
-        deskripsi,
-        harga
+        asal,
+        pekerjaan,
+        umur
     }
     
-      products.push(newProduct);
+      users.push(newUser);
 
-      return products
+      return users
 }
 
-export const updateProduct = (id: string, data : any) => {
+export const updateUser = (id: string, data : any) => {
     const numid = parseInt(id);
-      const index = products.findIndex(p => p.id === numid);
+      const index = users.findIndex(p => p.id === numid);
     
       if (index === -1) {
-        throw new Error ('produk tidak ditemukan')
+        throw new Error ('user tidak ditemukan')
       }
-      products[index] = { ...products[index], ...data }
+      users[index] = { ...users[index], ...data }
 
-      return products[index]
+      return users[index]
 }
 
-export const deleteProduct = (id: string) => {
+export const deleteUser = (id: string) => {
     const numid = parseInt(id);
-  const index = products.findIndex(p => p.id === numid)
+  const index = users.findIndex(p => p.id === numid)
 
   if (index === -1) {
-     throw new Error('produk tidak ditemukan')
+     throw new Error('user tidak ditemukan')
   }
 
-  const deleted = products.splice(index, 1);
+  const deleted = users.splice(index, 1);
 
   return deleted
 }

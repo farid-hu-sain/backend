@@ -23,14 +23,18 @@ export const validate = (validations: ValidationChain[]) => {
 export const createProductValidation = [
   body('nama')
     .trim()
-    .notEmpty().withMessage('Nama produk wajib diisi')
-    .isLength({ min: 3 }).withMessage('Nama produk minimal 3 karakter'),
+    .notEmpty().withMessage('Nama user wajib diisi')
+    .isLength({ min: 3 }).withMessage('Nama user minimal 3 karakter'),
   
-  body('deskripsi')
+  body('asal')
     .trim()
-    .notEmpty().withMessage('Deskripsi wajib diisi'),
+    .notEmpty().withMessage('asal wajib diisi'),
   
-  body('harga')
+  body('pekerjaan')
+    .trim()
+    .notEmpty().withMessage('Pekerjaan wajib diisi'),
+
+  body('umur')
     .isNumeric().withMessage('Harga harus angka')
     .custom(value => value > 0).withMessage('Harga harus lebih dari 0')
 ];

@@ -1,13 +1,14 @@
-export interface Products {
+export interface users {
   id: number
   nama: string
-  deskripsi: string
-  harga: number
+  asal: string
+  umur: number
+  pekerjaan: string
 }
 
 
-export let products: Products[] = [
-    { id: 1, nama: "Laptop Gaming", deskripsi: "Intel i7, RTX 3060", harga: 15000000 },
-    { id: 2, nama: "Keyboard Mekanikal", deskripsi: "Blue Switch, RGB", harga: 800000 },
-    { id: 3, nama: "Mouse Wireless", deskripsi: "Ergonomic, Silent Click", harga: 300000 }
+export let users: users[] = [
+    { id: 1, nama: "Johan karbit", asal: "bekasi", pekerjaan: "admin FB", umur: 28 },
+    { id: 2, nama: "Farhan kebab", asal: "ngawi", pekerjaan: "penjual kebab", umur: 30 },
+    { id: 3, nama: "Rico mandalika", asal: "lombok", pekerjaan: "pembalap F1", umur: 21 }
 ];
