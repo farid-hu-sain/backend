@@ -9,7 +9,7 @@ router2.get('/', getAllCategoriesHandler)
 router2.get('/:id',validate(getProductByIdValidation), getCategoryByIdHandler);
 
 
-router2.get('/serach', searchCategoryHandler);
+router2.get('/search', searchCategoryHandler);
 
 
 router2.post('/', validate(createProductValidation), createCategoryHandler);

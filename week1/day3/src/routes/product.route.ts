@@ -6,7 +6,7 @@ import { createNewUser, getByID, remove, searchUserByAge } from "../controllers/
 
 const router2 = Router()
 
-router2.get('/', getAllUsers)
+router2.get('/', getAll)
 
 router2.get('/:id',validate(getProductByIdValidation), getByID);
 
