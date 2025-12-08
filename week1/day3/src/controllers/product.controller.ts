@@ -33,10 +33,10 @@ export const getByID = (req: Request, res: Response) => {
    )
 }
 
-export const search = (req: Request, res: Response) => {
-  const { name, max_price, min_price } = req.query;
+export const searchUserByAge = (req: Request, res: Response) => {
+  const { name, max_age, min_age } = req.query;
 
-  const result = searchUser(name?.toString(), max_price?.toString(), min_price?.toString())
+  const result = searchUser(name?.toString(), max_age?.toString(), min_age?.toString())
 
   res.json({
     success: true,
@@ -44,7 +44,7 @@ export const search = (req: Request, res: Response) => {
   });
 }
 
-export const create = (req: Request, res: Response ) => {
+export const createNewUser = (req: Request, res: Response ) => {
 const { nama, asal, pekerjaan, umur } = req.body
 
     const users = createUser(nama, asal, pekerjaan, umur)

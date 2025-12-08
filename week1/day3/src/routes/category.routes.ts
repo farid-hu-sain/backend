@@ -1,11 +1,19 @@
-import { Router } from "express";
+import { Router } from "express"
+import { createProductValidation, getProductByIdValidation, validate } from "../middlewares/product.validation";
+import { createCategoryHandler, getAllCategoriesHandler, getCategoryByIdHandler, removeCategoryHandler, searchCategoryHandler } from "../controllers/category.controller";
+
+const router2 = Router()
+
+router2.get('/', getAllCategoriesHandler)
+
+router2.get('/:id',validate(getProductByIdValidation), getCategoryByIdHandler);
 
 
-const router = Router()
+router2.get('/serach', searchCategoryHandler);
 
-router.get('/', );                   
-router.get('/:id', );         
-router.post('/', );            
-router.delete('/:id', );       
 
-export default router;
+router2.post('/', validate(createProductValidation), createCategoryHandler);
+
+router2.delete('/:id', removeCategoryHandler);
+
+export default router2
