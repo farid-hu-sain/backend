@@ -77,7 +77,7 @@ export const removeCategoryHandler =  (req: Request, res: Response) => {
 
     res.json({
     success: true,
-    message: "buku berhasil dihapus",
+    message: "Kategori berhasil dihapus",
     data: deleted[0]
   });
 }
