@@ -38,6 +38,24 @@ export const createCategory = (name: string, umur: number) => {
 };
 
 
+export const searchCategory = (name? : string, umur? : string) => {
+    let result = categories;
+    
+      if (name) {
+        result = result.filter(p => 
+          p.name.toLowerCase().includes((name as string).toLowerCase())
+        );
+      }
+    
+      if (umur) {
+        result = result.filter(p => p.umur = Number(umur));
+      }
+    
+      
+    return result
+}
+
+
 export const deleteCategory = (id: string) => {
     const categoryId = parseInt(id);
     const index = categories.findIndex(c => c.id === categoryId);

@@ -5,6 +5,7 @@ import cors from 'cors'
 import {  successResponse } from "./utils/response";
 import { errorHandler } from "./middlewares/error.handler";
 import productRouter from "./routes/product.route"
+import categoryRouter from "./routes/category.routes"
 
 const app: Application = express()
 
@@ -50,15 +51,15 @@ app.use(( req: Request, res: Response, next: NextFunction) => {
 app.get('/', (_req: Request, res: Response) => {
     successResponse (
       res,
-      "selamat datang di API ecommerce",
+      "selamat datang di API web halaman kerja",
     {   hari : 3,
         status: 'server Hidup',
     },
   )
 })
 
-app.use('/api/products', productRouter)
-
+app.use('/api/user', productRouter)
+app.use('/api/category', categoryRouter)
 
 app.get(/.*/, (req: Request, res: Response) => {
  throw new Error(`Route ${req.originalUrl} tidak ada di API e-commrece`)

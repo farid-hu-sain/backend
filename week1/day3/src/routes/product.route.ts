@@ -1,28 +1,19 @@
 import { Router } from "express"
-import { create, getAll, getByID, remove, search, update } from "../controllers/product.controller"
 import { createProductValidation, getProductByIdValidation, validate } from "../middlewares/product.validation";
+import { createCategoryHandler, getAllCategoriesHandler, getCategoryByIdHandler, removeCategoryHandler, searchCategoryHandler } from "../controllers/category.controller";
 
-const router = Router()
+const router2 = Router()
 
-router.get('/', getAll)
+router2.get('/', getAllCategoriesHandler)
 
-router.get('/:id',validate(getProductByIdValidation), getByID);
-
-// route ke 4
-router.get('/serach', search);
+router2.get('/:id',validate(getProductByIdValidation), getCategoryByIdHandler);
 
 
-// route ke 5 men 
-router.post('/', validate(createProductValidation), create);
+router2.get('/serach', searchCategoryHandler);
 
 
+router2.post('/', validate(createProductValidation), createCategoryHandler);
 
-// route ke 6
-router.put('/:id', update);
+router2.delete('/:id', removeCategoryHandler);
 
-
-
-// 7. ROUTE DELETE – Hapus produk
-router.delete('/:id', remove);
-
-export default router
+export default router2
