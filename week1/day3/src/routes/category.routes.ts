@@ -1,6 +1,7 @@
 import { Router } from "express"
-import { createProductValidation, getProductByIdValidation, validate } from "../middlewares/product.validation";
+import { createProductValidation, getProductByIdValidation,  } from "../middlewares/product.validation";
 import { createCategoryHandler, getAllCategoriesHandler, getCategoryByIdHandler, removeCategoryHandler, searchCategoryHandler } from "../controllers/category.controller";
+import { validate } from "../utils/validator";
 
 const router2 = Router()
 

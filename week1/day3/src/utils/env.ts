@@ -5,5 +5,6 @@ dotenv.config()
 export default {
      HOST : process.env.HOST,
      PORT : process.env.PORT,
-     NODE_ENV: process.env.NODE_ENV
+     NODE_ENV: process.env.NODE_ENV,
+     DATABASE_URL: process.env.DB_URL
 } as const

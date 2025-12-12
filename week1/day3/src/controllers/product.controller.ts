@@ -1,29 +1,28 @@
 import type { Request, Response } from "express"
-import { errorResponse, successResponse } from "../utils/response"
+import { successResponse } from "../utils/response"
 import { createUser, deleteUser, getAllUsers, getUserById, searchUser, updateUser } from "../services/product.service"
 
-export const getAll =  (_req: Request, res: Response) => {
-    const {users, total} = getAllUsers()
+
+export const getAll =  async (_req: Request, res: Response) => {
+    const { Users, total} = await getAllUsers()
 
     successResponse(
         res,
         'User berhasil ditambahkan',
         {
                 jumlah: total,
-                data: users
+                data: Users
         }
     )
+    
 }
 
-export const getByID = (req: Request, res: Response) => {
+export const getByID = async (req: Request, res: Response) => {
     if (!req.params.id) {
-        return errorResponse(
-          res,
-          "parameternya tidak ada"
-        )
+       throw new Error('tidak ada param')
     }
 
-    const product = getUserById(req.params.id)
+    const product = await getUserById(req.params.id)
     
 
     successResponse(
@@ -33,21 +32,28 @@ export const getByID = (req: Request, res: Response) => {
    )
 }
 
-export const searchUserByAge = (req: Request, res: Response) => {
+export const searchUserByAge = async (req: Request, res: Response) => {
   const { name, max_age, min_age } = req.query;
 
-  const result = searchUser(name?.toString(), max_age?.toString(), min_age?.toString())
-
+  const result = await searchUser(name?.toString(), Number(max_age), Number(min_age))
+  
   res.json({
     success: true,
     filtered_result: result
   });
 }
 
-export const createNewUser = (req: Request, res: Response ) => {
-const { nama, asal, pekerjaan, umur } = req.body
+export const createNewUser = async (req: Request, res: Response ) => {
+const { nama, asal, pekerjaan, umur, categoryId } = req.body
+    const data = {
+      nama : nama.toString(),
+      asal : asal.toString(), 
+      pekerjaan : pekerjaan.toString(), 
+      umur : Number(umur),
+      categoryId: Number(categoryId)
+    }
 
-    const users = createUser(nama, asal, pekerjaan, umur)
+    const users = await createUser(data)
 
   successResponse(
     res,
@@ -59,7 +65,7 @@ const { nama, asal, pekerjaan, umur } = req.body
 
 }
 
-export const update = (req: Request, res: Response) => {
+export const update = async (req: Request, res: Response) => {
   const product = updateUser(req.params.id!, req.body)
 
   successResponse(
@@ -75,6 +81,6 @@ export const remove =  (req: Request, res: Response) => {
   res.json({
     success: true,
     message: "User berhasil dihapus",
-    data: deleted[0]
+    data: deleted
   });
 }

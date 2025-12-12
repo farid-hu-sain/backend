@@ -1,12 +1,21 @@
-import { users } from "../models/product.model";
+import type { Users} from "../generated/client"
+import { getPrisma } from "../prisma";
 
-export const getAllUsers = () => {
-    return { users: users, total: users.length }
+const prisma = getPrisma()
+
+export const getAllUsers = async () : Promise<{Users:Users[], total: number } > => {
+    const Users = await prisma.users.findMany()
+    const total = Users.length
+
+    return { Users : Users , total}
 }
 
-export const getUserById = (id: string) => { const numId = parseInt(id); 
+export const getUserById = async (id: string) => { const numId = parseInt(id); 
 
-const user = users.find(p => p.id === numId);
+const user = await prisma.users.findUnique({
+  where: {id : numId},
+  include: { category: true}
+})
 
     if (!user) {
      throw new Error ('User tidak ditemukan')
@@ -15,9 +24,10 @@ const user = users.find(p => p.id === numId);
 return user
 }
 
-export const searchUser = (name? : string, min_age? : string, max_age? : string) => {
-    let result = users;
+export const searchUser = async (name? : string, min_age? : number, max_age? : number) => {
+    const allUsers = await prisma.users.findMany()
     
+    let result = allUsers
       if (name) {
         result = result.filter(p => 
           p.nama.toLowerCase().includes((name as string).toLowerCase())
@@ -34,41 +44,32 @@ export const searchUser = (name? : string, min_age? : string, max_age? : string)
     return result
 }
 
-export const createUser =  (nama: string, asal: string, pekerjaan: string, umur: number) => {
-    const newUser  ={
-        id: users.length + 1,
-        nama,
-        asal,
-        pekerjaan,
-        umur
-    }
-    
-      users.push(newUser);
-
-      return users
+export const createUser = async (data: {nama: string, asal: string, pekerjaan: string, umur: number, categoryId?: number}) : Promise<Users> => {
+      return await prisma.users.create({ data:{
+        nama: data.nama,
+        asal: data.asal,
+        pekerjaan: data.pekerjaan,
+        umur: data.umur,
+       categoryId: data.categoryId ?? null},
+        
+       })
 }
 
-export const updateUser = (id: string, data : any) => {
-    const numid = parseInt(id);
-      const index = users.findIndex(p => p.id === numid);
-    
-      if (index === -1) {
-        throw new Error ('user tidak ditemukan')
-      }
-      users[index] = { ...users[index], ...data }
+export const updateUser = async (id: string, data : Partial<Users>) => {
+    await getUserById(id)
 
-      return users[index]
+    const numid = parseInt(id);
+
+    return prisma.users.update({
+      where: { id: numid},
+      data
+    })
 }
 
-export const deleteUser = (id: string) => {
+export const deleteUser = async (id: string) => {
     const numid = parseInt(id);
-  const index = users.findIndex(p => p.id === numid)
 
-  if (index === -1) {
-     throw new Error('user tidak ditemukan')
-  }
-
-  const deleted = users.splice(index, 1);
-
-  return deleted
+    return await prisma.users.delete({
+        where: {id: numid}, 
+    })
 }

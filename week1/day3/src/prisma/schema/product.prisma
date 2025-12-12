@@ -1,0 +1,17 @@
+// prisma/schema/product.prisma
+
+model Users {
+  id          Int      @id @default(autoincrement())
+  nama        String
+  asal        String  
+  pekerjaan   String
+  umur        Int      @default(0)
+                                   
+  categoryId  Int?     // Foreign Key
+  category    Category? @relation(fields: [categoryId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("Users")
+}

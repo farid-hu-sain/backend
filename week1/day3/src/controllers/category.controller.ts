@@ -5,16 +5,15 @@ import { createCategory, deleteCategory, getAllCategories, getCategoryById, sear
 
 
 
-export const getAllCategoriesHandler = (req: Request, res: Response) => {
-    const {categories, total} = getAllCategories()
+export const getAllCategoriesHandler = async (_req: Request, res: Response) => {
+    const categories = await getAllCategories()
 
     successResponse(
         res,
         "kategori berhasil ditambahkan",
-        {
-            jumlah: total,
-            data: categories
-        }
+        categories,
+        null,
+        200
     )
 }
 
@@ -37,10 +36,10 @@ export const getCategoryByIdHandler = (req: Request, res: Response) => {
 }
 
 
-export const searchCategoryHandler = (req: Request, res: Response) => {
-  const { name, umur,  } = req.query;
+export const searchCategoryHandler = async (req: Request, res: Response) => {
+  const { name,  } = req.query;
 
-  const result = searchCategory( name?.toString(), umur?.toString(), )
+  const result = await searchCategory( name?.toString())
 
   res.json({
     success: true,
@@ -49,18 +48,18 @@ export const searchCategoryHandler = (req: Request, res: Response) => {
 }
 
 
-export const createCategoryHandler = (req: Request, res: Response) => {
-    const { nama, deskripsi } = req.body
-    const categories = createCategory(nama, deskripsi)
-
+export const createCategoryHandler = async (req: Request, res: Response) => {
+    const { name, age } = req.body;
+    
+    const category = await createCategory(name, Number(age));
+    
     successResponse(
         res,
-        "kategori berhasil ditambakan",
-        categories,
-        null,
-        201
-    )
-}
+        "Berhasil",
+        category, 
+        null, 
+        201);
+};
 
 
 

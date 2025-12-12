@@ -17,7 +17,7 @@ app.use(morgan('dev'))
 app.use(express.json())
 
 app.use ((req: Request, _res: Response, next: NextFunction ) => {
-  console.log(`Request masuk: ${req.method} ${req.path}`);
+  console.log(`Request masuk: ${req.method}:${req.path}`);
   req.startTime = Date.now()
   next()
 })
@@ -61,7 +61,7 @@ app.get('/', (_req: Request, res: Response) => {
 app.use('/api/user', productRouter)
 app.use('/api/category', categoryRouter)
 
-app.get(/.*/, (req: Request, res: Response) => {
+app.get(/.*/, (req: Request, _res: Response) => {
  throw new Error(`Route ${req.originalUrl} tidak ada di API e-commrece`)
 })
 
