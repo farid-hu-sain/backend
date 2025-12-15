@@ -1,20 +1,24 @@
 import { Router } from "express"
 import { createProductValidation, getProductByIdValidation } from "../middlewares/product.validation";
-import { createNewUser, getAll, getByID, remove, searchUserByAge } from "../controllers/product.controller";
+import { createProductHandler, getAllProductHandler, getProductByIdHandler, removeProductHandler, searchProductHandler, updateProductHandler } from "../controllers/product.controller";
+
 import { validate } from "../utils/validator";
+
 
 const router = Router()
 
-router.get('/', getAll)
+router.get('/', getAllProductHandler)
 
-router.get('/:id',validate(getProductByIdValidation), getByID);
-
-
-router.get('/search', searchUserByAge);
+router.get('/:id',validate(getProductByIdValidation), getProductByIdHandler);
 
 
-router.post('/', validate(createProductValidation), createNewUser);
+router.get('/search', searchProductHandler);
 
-router.delete('/:id', remove);
+
+router.post('/', validate(createProductValidation), createProductHandler);
+
+router.post('/:id', updateProductHandler)
+
+router.delete('/:id', removeProductHandler);
 
 export default router

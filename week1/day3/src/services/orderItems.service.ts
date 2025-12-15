@@ -1,10 +1,10 @@
-import type { OrderItem} from "../generated/client"
+import type { OrderItems} from "../generated/client"
 import { getPrisma } from "../prisma";
 
 const prisma = getPrisma()
 
-export const getAllOrderItem = async () : Promise<{OrderItem:OrderItem[], total: number } > => {
-    const orderItem = await prisma.orderItem.findMany({
+export const getAllOrderItem = async () : Promise<{OrderItem:OrderItems[], total: number } > => {
+    const orderItem = await prisma.orderItems.findMany({
       where:{ deletedAt: null }
     })
     const total = orderItem.length
@@ -15,7 +15,7 @@ export const getAllOrderItem = async () : Promise<{OrderItem:OrderItem[], total:
 
 export const getOrderItemById = async (id: string) => { const numId = parseInt(id); 
 
-const orderItem = await prisma.orderItem.findUnique({
+const orderItem = await prisma.orderItems.findUnique({
   where: {id : numId,
           deletedAt: null
   },
@@ -28,8 +28,8 @@ const orderItem = await prisma.orderItem.findUnique({
 return orderItem
 }
 
-export const searchOrderItem = async (id? : number, user_id? : number, order_id? : number) => {
-    const allOrderItem = await prisma.orderItem.findMany({
+export const searchOrderItem = async (id? : number) => {
+    const allOrderItem = await prisma.orderItems.findMany({
       where: {deletedAt: null}
     })
     
@@ -39,32 +39,26 @@ export const searchOrderItem = async (id? : number, user_id? : number, order_id?
         );
       }
     
-      if (user_id) {
-        result = result.filter(p => p.user_id = Number(user_id));
-      }
-    
-      if (order_id) {
-        result = result.filter(p => p.order_id = Number (order_id))
-      }
     return result
 }
 
-export const createOrderItem = async (data: {id: number, user_id: number, order_id: number}) : Promise<OrderItem> => {
-      return await prisma.orderItem.create({ data:{
+export const createOrderItem = async (data: {id: number, orderId: number, productId: number, quantity: number}) : Promise<OrderItems> => {
+      return await prisma.orderItems.create({ data:{
         id: data.id,
-        user_id: data.user_id,
-        order_id: data.order_id,
+        productId: data.productId,
+        orderId: data.orderId,
+        quantity: data.quantity,
         deletedAt: null },
         
        })
 }
 
-export const updateOrderItem = async (id: string, data : Partial<OrderItem>) => {
+export const updateOrderItem = async (id: string, data : Partial<OrderItems>) => {
     await getOrderItemById(id)
 
     const numid = parseInt(id);
 
-    return prisma.orderItem.update({
+    return prisma.orderItems.update({
       where: { id: numid},
       data : {
         ...data,
@@ -76,7 +70,7 @@ export const updateOrderItem = async (id: string, data : Partial<OrderItem>) => 
 export const deleteOrderItem = async (id: string) => {
     const numid = parseInt(id);
 
-    return await prisma.orderItem.update({
+    return await prisma.orderItems.update({
         where: {id: numid}, 
         data: { deletedAt: null }
     })

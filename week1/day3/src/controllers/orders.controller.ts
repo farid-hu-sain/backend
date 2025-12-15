@@ -1,17 +1,44 @@
-import type { Request, Response } from "express"
+import type { Request, Response } from "express" 
+import {  checkoutOrder } from "../services/orders.service"
 import { successResponse } from "../utils/response"
 import { createOrder, deleteOrder, getAllOrder, getOrderById, searchOrder, updateOrder } from "../services/orders.service"
 
+export interface OrderRequest extends Request {
+    userId: number
+    total: number
+    orderItems: OrderItems[]
 
-export const getAllOrderhandler =  async (_req: Request, res: Response) => {
-    const { Order, total} = await getAllOrder()
+}
+
+export interface OrderItems {
+    productId: number
+    quantity: number
+}
+
+export const checkoutHandler = async (req: Request, res: Response) => {
+    const result = await checkoutOrder(req.body)
+
+    successResponse (
+      res,
+      "Order berhasil dibuat",
+      result,
+      null,
+      201
+    )
+}
+
+
+
+
+export const getAllOrderHandler =  async (_req: Request, res: Response) => {
+    const { orders, total} = await getAllOrder()
 
     successResponse(
         res,
-        'Order berhasil ditambahkan',
+        'Order Item berhasil ditambahkan',
         {
                 jumlah: total,
-                data: Order
+                data: orders
         }
     )
     
@@ -22,20 +49,20 @@ export const getOrderByIdHandler = async (req: Request, res: Response) => {
        throw new Error('tidak ada param')
     }
 
-    const order = await getOrderById(req.params.id)
+    const orderItem = await getOrderById(req.params.id)
     
 
     successResponse(
       res,
       "Order sudah diambil",
-      order
+      orderItem
    )
 }
 
 export const searchOrderHandler = async (req: Request, res: Response) => {
-  const { id, user_id, total } = req.query;
+  const { id  } = req.query;
 
-  const result = await searchOrder(Number(id), Number(user_id), Number(total))
+  const result = await searchOrder(Number(id))
 
   res.json({
     success: true,
@@ -44,19 +71,20 @@ export const searchOrderHandler = async (req: Request, res: Response) => {
 }
 
 export const createOrderHandler = async (req: Request, res: Response ) => {
-const { id, user_id, total } = req.body
+const { id, userId ,total  } = req.body
     const data = {
       id : Number(id),
-      user_id : Number(user_id), 
-      total : Number(total) 
+      userId: Number(userId),
+      total : Number(total), 
+
     }
 
-    const users = await createOrder(data)
+    const order = await createOrder(data)
 
   successResponse(
     res,
     "Order berhasil ditambakan",
-    users,
+    order,
     null,
     201
   )
@@ -64,12 +92,12 @@ const { id, user_id, total } = req.body
 }
 
 export const updateOrderHandler = async (req: Request, res: Response) => {
-  const order = updateOrder(req.params.id!, req.body)
+  const orderItem = updateOrder(req.params.id!, req.body)
 
   successResponse(
     res,
-    "Order berhasil di update",
-    order
+    "Order Item berhasil di update",
+    orderItem
   );
 }
 
@@ -79,7 +107,7 @@ export const deleteOrderHandler =  (req: Request, res: Response) => {
 
   res.json({
     success: true,
-    message: "User berhasil dihapus",
+    message: "Order berhasil dihapus",
     data: deleted
   });
 }

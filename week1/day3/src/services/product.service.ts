@@ -1,74 +1,65 @@
-import type { Users} from "../generated/client"
+import type { Product} from "../generated/client"
 import { getPrisma } from "../prisma";
 
 const prisma = getPrisma()
 
-export const getAllUsers = async () : Promise<{Users:Users[], total: number } > => {
-    const Users = await prisma.users.findMany({
+export const getAllProduct = async () : Promise<{Product:Product[], total: number } > => {
+    const product = await prisma.product.findMany({
       where:{ deletedAt: null }
     })
-    const total = Users.length
+    const total = product.length
     
 
-    return { Users : Users , total}
+    return { Product : product , total}
 }
 
-export const getUserById = async (id: string) => { const numId = parseInt(id); 
+export const getProductById = async (id: string) => { const numId = parseInt(id); 
 
-const user = await prisma.users.findUnique({
+const product = await prisma.product.findUnique({
   where: {id : numId,
           deletedAt: null
-  },
-  include: { category: true}
+  }
 })
 
-    if (!user) {
-     throw new Error ('User tidak ditemukan')
+    if (!product) {
+     throw new Error ('Product tidak ditemukan')
     }
 
-return user
+return product
 }
 
-export const searchUser = async (name? : string, min_age? : number, max_age? : number) => {
-    const allUsers = await prisma.users.findMany({
+export const searchProduct = async (name? : string,) => {
+    const allUsers = await prisma.product.findMany({
       where: {deletedAt: null}
     })
     
     let result = allUsers
       if (name) {
         result = result.filter(p => 
-          p.nama.toLowerCase().includes((name as string).toLowerCase())
+          p.name.toLowerCase().includes((name as string).toLowerCase())
         );
       }
-    
-      if (max_age) {
-        result = result.filter(p => p.umur <= Number(max_age));
-      }
-    
-      if (min_age) {
-        result = result.filter(p => p.umur >= Number (min_age))
-      }
+
     return result
 }
 
-export const createUser = async (data: {nama: string, asal: string, pekerjaan: string, umur: number, categoryId?: number}) : Promise<Users> => {
-      return await prisma.users.create({ data:{
-        nama: data.nama,
-        asal: data.asal,
-        pekerjaan: data.pekerjaan,
-        umur: data.umur,
-        categoryId: data.categoryId ?? null,
-        deletedAt: new Date() },
+export const createProduct = async (data: {name: string, description: string, price: number, stock: number}) : Promise<Product> => {
+      return await prisma.product.create({ data:{
+        name: data.name,
+        description: data.description,
+        price: data.price,
+        stock: data.stock,
+        deletedAt: null },
         
        })
 }
 
-export const updateUser = async (id: string, data : Partial<Users>) => {
-    await getUserById(id)
+export const updateProduct = async (id: string, data : Partial<Product>) => {
+    await getProductById(id)
 
     const numid = parseInt(id);
 
-    return prisma.users.update({
+    return prisma.product.update({
       where: { id: numid},
       data : {
         ...data,
@@ -77,10 +68,10 @@ export const updateUser = async (id: string, data : Partial<Users>) => {
     })
 }
 
-export const deleteUser = async (id: string) => {
+export const deleteProduct = async (id: string) => {
     const numid = parseInt(id);
 
-    return await prisma.users.update({
+    return await prisma.product.update({
         where: {id: numid}, 
         data: { deletedAt: null }
     })

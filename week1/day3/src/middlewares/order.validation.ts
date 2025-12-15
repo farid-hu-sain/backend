@@ -1,7 +1,7 @@
 import { body, param } from "express-validator";
 
 export const createOrderValidation = [
-  body('user_id')
+  body('userId')
     .isNumeric().withMessage('User ID harus angka')
     .custom(value => value > 0).withMessage('User ID harus lebih dari 0')
     .toInt(),

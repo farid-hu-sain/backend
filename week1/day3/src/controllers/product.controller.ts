@@ -1,41 +1,41 @@
 import type { Request, Response } from "express"
 import { successResponse } from "../utils/response"
-import { createUser, deleteUser, getAllUsers, getUserById, searchUser, updateUser } from "../services/product.service"
+import { createProduct, deleteProduct, getAllProduct, getProductById, searchProduct, updateProduct } from "../services/product.service"
 
 
-export const getAll =  async (_req: Request, res: Response) => {
-    const { Users, total} = await getAllUsers()
+export const getAllProductHandler =  async (_req: Request, res: Response) => {
+    const { Product, total} = await getAllProduct()
 
     successResponse(
         res,
-        'User berhasil ditambahkan',
+        'Product berhasil ditambahkan',
         {
                 jumlah: total,
-                data: Users
+                data: Product
         }
     )
     
 }
 
-export const getByID = async (req: Request, res: Response) => {
+export const getProductByIdHandler = async (req: Request, res: Response) => {
     if (!req.params.id) {
        throw new Error('tidak ada param')
     }
 
-    const product = await getUserById(req.params.id)
+    const product = await getProductById(req.params.id)
     
 
     successResponse(
       res,
-      "user sudah diambil",
+      "product sudah diambil",
       product
    )
 }
 
-export const searchUserByAge = async (req: Request, res: Response) => {
-  const { name, max_age, min_age } = req.query;
+export const searchProductHandler = async (req: Request, res: Response) => {
+  const { name} = req.query;
 
-  const result = await searchUser(name?.toString(), Number(max_age), Number(min_age))
+  const result = await searchProduct(name?.toString(), )
   
   res.json({
     success: true,
@@ -43,21 +43,20 @@ export const searchUserByAge = async (req: Request, res: Response) => {
   });
 }
 
-export const createNewUser = async (req: Request, res: Response ) => {
-const { nama, asal, pekerjaan, umur, categoryId } = req.body
+export const createProductHandler = async (req: Request, res: Response ) => {
+const { name, description, price, stock   } = req.body
     const data = {
-      nama : nama.toString(),
-      asal : asal.toString(), 
-      pekerjaan : pekerjaan.toString(), 
-      umur : Number(umur),
-      categoryId: Number(categoryId)
+      name : name.toString(),
+      description : description.toString(), 
+      price : Number(price),
+      stock : Number(stock) 
     }
 
-    const users = await createUser(data)
+    const users = await createProduct(data)
 
   successResponse(
     res,
-    "user berhasil ditambakan",
+    "product berhasil ditambakan",
     users,
     null,
     201
@@ -65,22 +64,22 @@ const { nama, asal, pekerjaan, umur, categoryId } = req.body
 
 }
 
-export const update = async (req: Request, res: Response) => {
-  const product = updateUser(req.params.id!, req.body)
+export const updateProductHandler = async (req: Request, res: Response) => {
+  const product = updateProduct(req.params.id!, req.body)
 
   successResponse(
     res,
-    "user berhasil di update",
+    "product berhasil di update",
     product
   );
 }
 
-export const remove =  (req: Request, res: Response) => {
-  const deleted = deleteUser(req.params.id!)
+export const removeProductHandler =  (req: Request, res: Response) => {
+  const deleted = deleteProduct(req.params.id!)
 
   res.json({
     success: true,
-    message: "User berhasil dihapus",
+    message: "Product berhasil dihapus",
     data: deleted
   });
 }

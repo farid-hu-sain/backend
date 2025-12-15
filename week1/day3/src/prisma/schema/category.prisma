@@ -1,13 +1,13 @@
 model Category {
   id        Int       @id @default(autoincrement())
   name      String    @unique
-  age       Int       @default(0)
-  users     Users[] // Relasi balik: 1 Kategori -> Banyak Produk
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   
   deletedAt DateTime? 
+
+  products Product[]
 
   @@map("categories")
 }

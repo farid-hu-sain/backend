@@ -35,10 +35,10 @@ export const createCategory = async (name: string, age: number = 0) => {
 
 
 export const searchCategory = async (name? : string) => {
-    const allUsers = await prisma.category.findMany({
+    const allCategory = await prisma.category.findMany({
         where: {deletedAt: null}
     })
-    let result = allUsers
+    let result = allCategory
     
       if (name) {
         result = result.filter(p => 

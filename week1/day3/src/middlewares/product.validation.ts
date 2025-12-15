@@ -4,26 +4,28 @@ import { body, param, } from "express-validator";
 
 
 export const createProductValidation = [
-  body('nama')
+  body('name')
     .trim()
-    .notEmpty().withMessage('Nama user wajib diisi')
-    .isLength({ min: 3 }).withMessage('Nama user minimal 3 karakter'),
+    .notEmpty().withMessage('Nama Produk wajib diisi')
+    .isLength({ min: 3 }).withMessage('Nama produk minimal 3 karakter'),
   
-  body('asal')
+  body('description')
     .trim()
     .notEmpty().withMessage('asal wajib diisi'),
   
-  body('pekerjaan')
-    .trim()
-    .notEmpty().withMessage('Pekerjaan wajib diisi'),
+  body('price')
+    .isNumeric().withMessage('Harga harus angka')
+    .custom(value => value > 0).withMessage('Harga harus lebih dari 0')
+    .toInt(),  
 
-  body('umur')
-    .isNumeric().withMessage('umur harus angka')
-    .custom(value => value > 0).withMessage('umur harus lebih dari 0'),
+  body('stock')
+    .isNumeric().withMessage('stok harus angka')
+    .custom(value => value > 0).withMessage('stok harus lebih dari 0'),
 
   body('categoryId')
   .isNumeric().withMessage('ID kategori harus angka').toInt()
   .custom(value => value > 0).withMessage('ID kategori harus lebih dari 1')
+
 ];
 
 export const getProductByIdValidation = [

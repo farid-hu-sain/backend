@@ -8,7 +8,7 @@ export const getAllOrderItemHandler =  async (_req: Request, res: Response) => {
 
     successResponse(
         res,
-        'Order berhasil ditambahkan',
+        'Order Item berhasil ditambahkan',
         {
                 jumlah: total,
                 data: OrderItem
@@ -33,9 +33,9 @@ export const getOrderItemByIdHandler = async (req: Request, res: Response) => {
 }
 
 export const searchOrderItemHandler = async (req: Request, res: Response) => {
-  const { id, user_id, total } = req.query;
+  const { id  } = req.query;
 
-  const result = await searchOrderItem(Number(id), Number(user_id), Number(total))
+  const result = await searchOrderItem(Number(id))
 
   res.json({
     success: true,
@@ -44,18 +44,20 @@ export const searchOrderItemHandler = async (req: Request, res: Response) => {
 }
 
 export const createOrderItemHandler = async (req: Request, res: Response ) => {
-const { id, order_id ,user_id  } = req.body
+const { id, orderId ,productId, quantity  } = req.body
     const data = {
       id : Number(id),
-      order_id: Number(order_id),
-      user_id : Number(user_id), 
+      orderId: Number(orderId),
+      productId : Number(productId), 
+      quantity : Number(quantity)
+
     }
 
     const orderItem = await createOrderItem(data)
 
   successResponse(
     res,
-    "Order berhasil ditambakan",
+    "Order Item berhasil ditambakan",
     orderItem,
     null,
     201

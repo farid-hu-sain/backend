@@ -1,15 +1,17 @@
-model OrderItem {
-    id          Int      @id @default(autoincrement())
+model OrderItems {
+    id        Int @id @default(autoincrement())
+    orderId   Int
+    productId Int
+    quantity  Int
 
-    order_id    Int     
-    order       Order?  @relation(fields: [order_id], references: [id])
+    priceAtTime Decimal @db.Decimal(10, 2) @default(0)
 
-    user_id     Int    
-    user        Users?  @relation(fields: [user_id], references: [id])
+    order   Order   @relation(fields: [orderId], references: [id])
+    product Product @relation(fields: [productId], references: [id])
 
-    createdAt   DateTime  @default(now())
-    updatedAt   DateTime  @updatedAt
-    
-    deletedAt   DateTime? 
-     @@map("OrderItems")
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+    deletedAt DateTime?
+
+    @@map("order_items")
 }

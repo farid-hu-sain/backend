@@ -4,10 +4,12 @@ import helmet from "helmet";
 import cors from 'cors'
 import {  successResponse } from "./utils/response";
 import { errorHandler } from "./middlewares/error.handler";
-import productRouter from "./routes/product.route"
+import userRouter from "./routes/user.route"
 import categoryRouter from "./routes/category.routes"
 import orderRouter from "./routes/order.routes"
 import orderItemRouter from "./routes/orderItem.routes"
+import productRouter from "./routes/product.route"
+
 
 const app: Application = express()
 
@@ -58,10 +60,11 @@ app.get('/', (_req: Request, res: Response) => {
   )
 })
 
-app.use('/api/user', productRouter)
+app.use('/api/product', productRouter)
 app.use('/api/category', categoryRouter)
 app.use('/api/order', orderRouter)
 app.use('/api/orderItem', orderItemRouter)
+app.use('/api/user', userRouter )
 
 
 app.get(/.*/, (req: Request, _res: Response) => {

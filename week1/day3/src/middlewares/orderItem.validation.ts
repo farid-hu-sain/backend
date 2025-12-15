@@ -1,15 +1,22 @@
 import { body, param } from "express-validator";
 
 export const createOrderItemValidation = [
-  body('order_id')
+  body('orderid')
     .isNumeric().withMessage('Order ID harus angka')
     .custom(value => value > 0).withMessage('Order ID harus lebih dari 0')
     .toInt(),
   
-  body('user_id')
-    .isNumeric().withMessage('User ID harus angka')
-    .custom(value => value > 0).withMessage('User ID harus lebih dari 0')
+  body('productId')
+    .isNumeric().withMessage('Product ID harus angka')
+    .custom(value => value > 0).withMessage('Product ID harus lebih dari 0')
     .toInt(),
+
+  body('quantity')
+    .isNumeric().withMessage('Quantity harus angka')
+    .custom(value => value > 0).withMessage('Quantity harus lebih dari 0')
+    .toInt(),  
+  
+
 ];
 
 export const getOrderItemByIdValidation = [
