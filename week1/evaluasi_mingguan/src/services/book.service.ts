@@ -1,76 +1,81 @@
-import { books } from "../models/book.model";
 
-// get all
-export const getAllBooks = () => {
-    return {books: books, total: books.length}
+import type { Book  } from '../generated/client';
+import { getPrisma } from '../prisma';
+
+const prisma = getPrisma()
+
+// Get All Categories
+export const getAllBook = async () : Promise<{Book:Book[], total: number}> => {
+const book = await prisma.book.findMany({
+    where : {deletedAt : null}
+}) 
+    const total = book.length
+
+    return { Book: book, total}
+};
+
+// Get Category by ID
+export const getBookById = async (id: string) => { 
+    const numId = parseInt(id)
+
+    return await prisma.book.findUnique({
+        where: { 
+            id: numId,
+            deletedAt: null }
+    })
+};
+
+
+export const createBook = async (data: {judul : string, penulis: string, penerbit : string, status: boolean}) : Promise<Book> => {
+      return await prisma.book.create({ data:{
+        judul: data.judul,
+        penulis: data.penulis,
+        penerbit: data.penerbit,
+        status: data.status,
+        deletedAt: new Date() },
+        
+       })
 }
 
-// get user by Id
-export const getBooksById = (id: string) => { const numId = parseInt(id); 
-const book = books.find(p => p.id === numId);
 
-    if (!book) {
-     throw new Error ('buku tidak ditemukan')
-    }
-
-return book
-}
-
-// search book
-export const searchBook = (judul?: string, penulis?: string, penerbit?: string ) => {
-    let result = books
-
-    if (judul) {
+export const searchBook = async (judul? : string) => {
+    const allUsers = await prisma.book.findMany({
+        where: {deletedAt: null}
+    })
+    let result = allUsers
+    
+      if (judul) {
         result = result.filter(p => 
           p.judul.toLowerCase().includes((judul as string).toLowerCase())
         );
-      }
-    if (penulis) {
-        result = result.filter(p => 
-          p.penulis.toLowerCase().includes((penulis as string).toLowerCase())
-        );
-      }
-    if (penerbit) {
-        result = result.filter(p => 
-          p.penerbit.toLowerCase().includes((penerbit as string).toLowerCase())
-        );
-      }
+      }   
     return result
 }
 
-// create book
-export const createBook = (judul: string, penulis: string, penerbit : string) =>{
-    const newBook = {
-        id: books.length + 1,
-        judul,
-        penulis,
-        penerbit,
-    }
-    books.push(newBook)
-    return books
-}
+export const updateUser = async (id: string, data : Partial<Book>) => {
+    await getBookById(id)
 
-// update book
-export const updateBook = (id: string, data: any) => {
-    const numId = parseInt(id)
-    const index = books.findIndex(p => p.id === numId)
-
-    if(index === -1) {
-        throw new Error ('buku tidak ditemukan')
-    }
-    books[index] = {...books[index], ...data}
-    return books[index]
-}
-
-export const deleteUser = (id: string) => {
     const numid = parseInt(id);
-  const index = books.findIndex(p => p.id === numid)
 
-  if (index === -1) {
-     throw new Error('user tidak ditemukan')
-  }
-
-  const deleted = books.splice(index, 1);
-
-  return deleted
+    return prisma.book.update({
+      where: { id: numid},
+      data : {
+        ...data,
+        deletedAt: null
+      }
+    })
 }
+
+
+export const deleteBook = async (id: string) => {
+    const numId = parseInt(id);
+
+    return await prisma.book.delete({
+        where: {id: numId,
+            deletedAt: new Date()
+        }
+    })
+
+};
+
+

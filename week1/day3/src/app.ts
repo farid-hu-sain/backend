@@ -6,10 +6,10 @@ import {  successResponse } from "./utils/response";
 import { errorHandler } from "./middlewares/error.handler";
 import productRouter from "./routes/product.route"
 import categoryRouter from "./routes/category.routes"
+import orderRouter from "./routes/order.routes"
+import orderItemRouter from "./routes/orderItem.routes"
 
 const app: Application = express()
-
-
 
 app.use(helmet())
 app.use(cors())
@@ -51,7 +51,7 @@ app.use(( req: Request, res: Response, next: NextFunction) => {
 app.get('/', (_req: Request, res: Response) => {
     successResponse (
       res,
-      "selamat datang di API web halaman kerja",
+      "selamat datang di API web halaman ecommerce",
     {   hari : 3,
         status: 'server Hidup',
     },
@@ -60,9 +60,12 @@ app.get('/', (_req: Request, res: Response) => {
 
 app.use('/api/user', productRouter)
 app.use('/api/category', categoryRouter)
+app.use('/api/order', orderRouter)
+app.use('/api/orderItem', orderItemRouter)
+
 
 app.get(/.*/, (req: Request, _res: Response) => {
- throw new Error(`Route ${req.originalUrl} tidak ada di API e-commrece`)
+ throw new Error(`Route ${req.originalUrl} tidak ada di API halaman ecommerce`)
 })
 
 app.use(errorHandler)

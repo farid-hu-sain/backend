@@ -1,0 +1,17 @@
+model Book {
+    id              Int         @id @default(autoincrement())
+    judul           String      
+    penulis         String      
+    penerbit        String
+    status          Boolean
+
+    categoryId  Int?     // Foreign Key
+    category    Category? @relation(fields: [categoryId], references: [id])
+    
+
+    createdAt       DateTime    @default(now())
+    updatedAt       DateTime    @updatedAt
+    
+    deletedAt       DateTime? 
+     @@map("Book")
+}

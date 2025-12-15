@@ -4,8 +4,11 @@ import { getPrisma } from "../prisma";
 const prisma = getPrisma()
 
 export const getAllUsers = async () : Promise<{Users:Users[], total: number } > => {
-    const Users = await prisma.users.findMany()
+    const Users = await prisma.users.findMany({
+      where:{ deletedAt: null }
+    })
     const total = Users.length
+    
 
     return { Users : Users , total}
 }
@@ -13,7 +16,9 @@ export const getAllUsers = async () : Promise<{Users:Users[], total: number } > 
 export const getUserById = async (id: string) => { const numId = parseInt(id); 
 
 const user = await prisma.users.findUnique({
-  where: {id : numId},
+  where: {id : numId,
+          deletedAt: null
+  },
   include: { category: true}
 })
 
@@ -25,7 +30,9 @@ return user
 }
 
 export const searchUser = async (name? : string, min_age? : number, max_age? : number) => {
-    const allUsers = await prisma.users.findMany()
+    const allUsers = await prisma.users.findMany({
+      where: {deletedAt: null}
+    })
     
     let result = allUsers
       if (name) {
@@ -50,7 +57,8 @@ export const createUser = async (data: {nama: string, asal: string, pekerjaan: s
         asal: data.asal,
         pekerjaan: data.pekerjaan,
         umur: data.umur,
-       categoryId: data.categoryId ?? null},
+        categoryId: data.categoryId ?? null,
+        deletedAt: new Date() },
         
        })
 }
@@ -62,14 +70,18 @@ export const updateUser = async (id: string, data : Partial<Users>) => {
 
     return prisma.users.update({
       where: { id: numid},
-      data
+      data : {
+        ...data,
+        deletedAt: null
+      }
     })
 }
 
 export const deleteUser = async (id: string) => {
     const numid = parseInt(id);
 
-    return await prisma.users.delete({
+    return await prisma.users.update({
         where: {id: numid}, 
+        data: { deletedAt: null }
     })
 }

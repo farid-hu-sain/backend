@@ -1,24 +1,25 @@
 import type { Request, Response } from "express";
-
 import { errorResponse, successResponse } from "../utils/response";
-import { createCategory, deleteCategory, getAllCategories, getCategoryById, searchCategory, updateCategory } from "../services/category.service";
+import { createCategory, deleteCategory, getAllCategories, getCategoryById, searchCategory } from "../services/category.service";
 
 
-export const getAllCategoriesHandler = (req: Request, res: Response) => {
-    const {categories, total} = getAllCategories()
+
+
+export const getAllCategoriesHandler = async (_req: Request, res: Response) => {
+    const categories = await getAllCategories()
 
     successResponse(
         res,
         "kategori berhasil ditambahkan",
-        {
-            jumlah: total,
-            data: categories
-        }
+        categories,
+        null,
+        200
     )
 }
 
 
 export const getCategoryByIdHandler = (req: Request, res: Response) => {
+
     if(!req.params.id) {
         return errorResponse(
             res,
@@ -35,10 +36,10 @@ export const getCategoryByIdHandler = (req: Request, res: Response) => {
 }
 
 
-export const searchCategoryHandler = (req: Request, res: Response) => {
-  const { judul, penerbit, penulis } = req.query;
+export const searchCategoryHandler = async (req: Request, res: Response) => {
+  const { name,  } = req.query;
 
-  const result = searchCategory( judul?.toString(), penerbit?.toString(), penulis?.toString())
+  const result = await searchCategory( name?.toString())
 
   res.json({
     success: true,
@@ -47,29 +48,23 @@ export const searchCategoryHandler = (req: Request, res: Response) => {
 }
 
 
-export const createCategoryHandler = (req: Request, res: Response) => {
-    const { nama, deskripsi } = req.body
-    const categories = createCategory(nama, deskripsi)
-
+export const createCategoryHandler = async (req: Request, res: Response) => {
+    const { nama, deskripsi } = req.body;
+    
+    const category = await createCategory({
+    nama,
+    ...(deskripsi && { deskripsi: deskripsi.toString() })
+});
+    
     successResponse(
         res,
-        "kategori berhasil ditambakan",
-        categories,
-        null,
-        201
-    )
-}
+        "Berhasil",
+        category, 
+        null, 
+        201);
+};
 
 
-export const updateCategoryHandler =  (req: Request, res: Response) => {
-    const category = updateCategory(req.params.id!, req.body)
-
-    successResponse( 
-        res,
-        "kategori berhasil di update",
-        category
-    )
-}
 
 
 export const removeCategoryHandler =  (req: Request, res: Response) => {
@@ -77,7 +72,7 @@ export const removeCategoryHandler =  (req: Request, res: Response) => {
 
     res.json({
     success: true,
-    message: "buku berhasil dihapus",
-    data: deleted[0]
+    message: "Kategori berhasil dihapus",
+    data: deleted
   });
 }

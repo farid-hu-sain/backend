@@ -1,0 +1,15 @@
+model OrderItem {
+    id          Int      @id @default(autoincrement())
+
+    order_id    Int     
+    order       Order?  @relation(fields: [order_id], references: [id])
+
+    user_id     Int    
+    user        Users?  @relation(fields: [user_id], references: [id])
+
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+    
+    deletedAt   DateTime? 
+     @@map("OrderItems")
+}

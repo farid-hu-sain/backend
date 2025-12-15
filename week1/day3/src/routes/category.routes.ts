@@ -1,20 +1,20 @@
 import { Router } from "express"
-import { createProductValidation, getProductByIdValidation,  } from "../middlewares/product.validation";
 import { createCategoryHandler, getAllCategoriesHandler, getCategoryByIdHandler, removeCategoryHandler, searchCategoryHandler } from "../controllers/category.controller";
 import { validate } from "../utils/validator";
+import { createCategoryValidation, getCategoryByIdValidation } from "../middlewares/category.validation";
 
-const router2 = Router()
+const router = Router()
 
-router2.get('/', getAllCategoriesHandler)
+router.get('/', getAllCategoriesHandler)
 
-router2.get('/:id',validate(getProductByIdValidation), getCategoryByIdHandler);
-
-
-router2.get('/search', searchCategoryHandler);
+router.get('/:id',validate(getCategoryByIdValidation), getCategoryByIdHandler);
 
 
-router2.post('/', validate(createProductValidation), createCategoryHandler);
+router.get('/search', searchCategoryHandler);
 
-router2.delete('/:id', removeCategoryHandler);
 
-export default router2
+router.post('/', validate(createCategoryValidation), createCategoryHandler);
+
+router.delete('/:id', removeCategoryHandler);
+
+export default router

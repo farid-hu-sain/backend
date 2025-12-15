@@ -1,11 +1,17 @@
 
+import type { Category } from '../generated/client';
 import { getPrisma } from '../prisma';
 
 const prisma = getPrisma()
 
 // Get All Categories
-export const getAllCategories = async () => {
-    return await prisma.category.findMany()
+export const getAllCategories = async () : Promise<{Category:Category[], total: number}> => {
+const category = await prisma.category.findMany({
+    where : {deletedAt : null}
+}) 
+    const total = category.length
+
+    return { Category: category, total}
 };
 
 // Get Category by ID
@@ -13,7 +19,9 @@ export const getCategoryById = async (id: string) => {
     const numId = parseInt(id)
 
     return await prisma.category.findUnique({
-        where: { id: numId}
+        where: { 
+            id: numId,
+            deletedAt: null }
     })
 };
 
@@ -27,7 +35,9 @@ export const createCategory = async (name: string, age: number = 0) => {
 
 
 export const searchCategory = async (name? : string) => {
-    const allUsers = await prisma.category.findMany()
+    const allUsers = await prisma.category.findMany({
+        where: {deletedAt: null}
+    })
     let result = allUsers
     
       if (name) {
@@ -43,7 +53,9 @@ export const deleteCategory = async (id: string) => {
     const numId = parseInt(id);
 
     return await prisma.category.delete({
-        where: {id: numId}
+        where: {id: numId,
+            deletedAt: null
+        }
     })
 
 };

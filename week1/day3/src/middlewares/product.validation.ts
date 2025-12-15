@@ -18,8 +18,8 @@ export const createProductValidation = [
     .notEmpty().withMessage('Pekerjaan wajib diisi'),
 
   body('umur')
-    .isNumeric().withMessage('Harga harus angka')
-    .custom(value => value > 0).withMessage('Harga harus lebih dari 0'),
+    .isNumeric().withMessage('umur harus angka')
+    .custom(value => value > 0).withMessage('umur harus lebih dari 0'),
 
   body('categoryId')
   .isNumeric().withMessage('ID kategori harus angka').toInt()

@@ -23,6 +23,16 @@ export * from './enums';
  */
 export type Category = Prisma.CategoryModel
 /**
+ * Model OrderItem
+ * 
+ */
+export type OrderItem = Prisma.OrderItemModel
+/**
+ * Model Order
+ * 
+ */
+export type Order = Prisma.OrderModel
+/**
  * Model Users
  * 
  */
