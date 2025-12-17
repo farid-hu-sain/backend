@@ -9,7 +9,7 @@ import categoryRouter from "./routes/category.routes"
 import orderRouter from "./routes/order.routes"
 import orderItemRouter from "./routes/orderItem.routes"
 import productRouter from "./routes/product.route"
-
+import authRouter from "./routes/auth.route"
 
 const app: Application = express()
 
@@ -24,24 +24,7 @@ app.use ((req: Request, _res: Response, next: NextFunction ) => {
   next()
 })
 
-app.use(( req: Request, res: Response, next: NextFunction) => {
-  const apiKey = req.headers['x-api-key']
-    if (!apiKey) {
-      return res.status(401).json({
-          succes: false,
-          message: 'header x-api harap diisi untik akses API'
-      })
-    }
 
-    if (apiKey !== 'katasandi123'){
-      return res.status(401).json({
-        succes: false,
-        message: 'API KEy tidak valid'
-      })
-    }
-
-    next()
-})
 
 
 
@@ -65,6 +48,7 @@ app.use('/api/category', categoryRouter)
 app.use('/api/order', orderRouter)
 app.use('/api/orderItem', orderItemRouter)
 app.use('/api/user', userRouter )
+app.use('/api/auth', authRouter)
 
 
 app.get(/.*/, (req: Request, _res: Response) => {

@@ -26,11 +26,11 @@ export const getCategoryById = async (id: string) => {
 };
 
 
-export const createCategory = async (name: string, age: number = 0) => {
+export const createCategory = async (name: string,) => {
     const isExist = await prisma.category.findUnique({ where: { name } });
     if (isExist) throw new Error("Nama kategori sudah ada");
     
-    return await prisma.category.create({ data: { name, age } });
+    return await prisma.category.create({ data: { name } });
 };
 
 

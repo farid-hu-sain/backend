@@ -5,8 +5,8 @@ const prisma = getPrisma()
 
 
 export interface CreateOrder {
-  userId: number
   orderItem: OrderItemInput[]
+
 }
 
 export interface OrderItemInput {
@@ -14,7 +14,7 @@ export interface OrderItemInput {
   quantity: number
 }
 
-export const checkoutOrder = async (data: CreateOrder) => {
+export const checkoutOrder = async (data: CreateOrder, userId: number) => {
   return prisma.$transaction(async (tx) => {
 
     if (!data.orderItem.length) {
@@ -62,7 +62,7 @@ export const checkoutOrder = async (data: CreateOrder) => {
 
     return tx.order.create({
       data: {
-        userId: data.userId,
+        userId:userId,
         total,
         orderItems: { create: orderItemsData }
       },

@@ -16,7 +16,10 @@ export interface OrderItems {
 }
 
 export const checkoutHandler = async (req: Request, res: Response) => {
-    const result = await checkoutOrder(req.body)
+  if (!req.user?.id) {
+    throw new Error ('user Id tidak ditemukan')
+  }
+    const result = await checkoutOrder(req.body, req.user.id)
 
     successResponse (
       res,

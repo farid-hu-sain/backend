@@ -49,9 +49,9 @@ export const searchCategoryHandler = async (req: Request, res: Response) => {
 
 
 export const createCategoryHandler = async (req: Request, res: Response) => {
-    const { name, age } = req.body;
+    const { name} = req.body;
     
-    const category = await createCategory(name, Number(age));
+    const category = await createCategory(name);
     
     successResponse(
         res,
