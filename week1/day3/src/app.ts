@@ -10,6 +10,7 @@ import orderRouter from "./routes/order.routes"
 import orderItemRouter from "./routes/orderItem.routes"
 import productRouter from "./routes/product.route"
 import authRouter from "./routes/auth.route"
+import profileRouter from "./routes/profile.route"
 
 const app: Application = express()
 
@@ -17,6 +18,7 @@ app.use(helmet())
 app.use(cors())
 app.use(morgan('dev'))
 app.use(express.json())
+app.use(express.static("public"))
 
 app.use ((req: Request, _res: Response, next: NextFunction ) => {
   console.log(`Request masuk: ${req.method}:${req.path}`);
@@ -49,6 +51,7 @@ app.use('/api/order', orderRouter)
 app.use('/api/orderItem', orderItemRouter)
 app.use('/api/user', userRouter )
 app.use('/api/auth', authRouter)
+app.use('/api/profile', profileRouter)
 
 
 app.get(/.*/, (req: Request, _res: Response) => {

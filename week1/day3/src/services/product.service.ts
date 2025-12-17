@@ -43,14 +43,13 @@ export const searchProduct = async (name? : string,) => {
     return result
 }
 
-export const createProduct = async (data: {name: string, description: string, price: number, stock: number}) : Promise<Product> => {
+export const createProduct = async (data: {name: string, description: string, price: number, stock: number, image: string}) : Promise<Product> => {
       return await prisma.product.create({ data:{
         name: data.name,
         description: data.description,
         price: data.price,
         stock: data.stock,
-        deletedAt: null },
-        
+        image: data.image},
        })
 }
 

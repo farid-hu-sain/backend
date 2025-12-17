@@ -1,6 +1,6 @@
 model User {
     id                  Int             @id @default(autoincrement())
-    name                String          
+    username            String          @unique @default("")
     email               String          @unique
     password_hash       String          
     role                String          @default("USER")
@@ -9,7 +9,9 @@ model User {
     updatedAt  DateTime     @updatedAt
     deletedAt  DateTime?
 
+    profile Profile[]
     orders Order[]
+    
 
     @@map("users")
 }

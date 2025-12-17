@@ -44,9 +44,9 @@ export const searchUserHandler = async (req: Request, res: Response) => {
 }
 
 export const createUserHandler = async (req: Request, res: Response ) => {
-const { name, email, password_hash   } = req.body
+const { username, email, password_hash   } = req.body
     const data = {
-      name : name.toString(),
+      username : username.toString(),
       email : email.toString(), 
       password_hash : password_hash.toString()
     }

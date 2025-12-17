@@ -11,7 +11,7 @@ export const createUserValidation = [
   
   body('email')
     .trim()
-    .notEmpty().withMessage('asal wajib diisi'),
+    .notEmpty().withMessage('email wajib diisi'),
   
   body('password_hash')
     .isNumeric().withMessage('Password harus angka')

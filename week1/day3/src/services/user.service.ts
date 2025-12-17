@@ -28,24 +28,24 @@ const user = await prisma.user.findUnique({
 return user
 }
 
-export const searchUser = async (name? : string,) => {
+export const searchUser = async (username? : string,) => {
     const allUsers = await prisma.user.findMany({
       where: {deletedAt: null}
     })
     
     let result = allUsers
-      if (name) {
+      if (username) {
         result = result.filter(p => 
-          p.name.toLowerCase().includes((name as string).toLowerCase())
+          p.username.toLowerCase().includes((username as string).toLowerCase())
         );
       }
 
     return result
 }
 
-export const createUser = async (data: {name: string, email: string, password_hash: string}) : Promise<User> => {
+export const createUser = async (data: {username: string, email: string, password_hash: string}) : Promise<User> => {
       return await prisma.user.create({ data:{
-        name: data.name,
+        username: data.username,
         email: data.email,
         password_hash: data.password_hash,
         deletedAt: null },

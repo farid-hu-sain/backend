@@ -29,7 +29,7 @@ export const register = async (data: {
 
     return {
         email: user.email,
-        name: user.name,
+        username: user.username,
         role: user.role
     }
 }
@@ -55,7 +55,7 @@ export const login = async (data: { email: string; password: string }) => {
 
     const userReturn = {
         email: user.email,
-        name: user.name,
+        username: user.username,
         role: user.role
     }
 

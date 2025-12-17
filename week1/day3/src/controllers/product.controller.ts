@@ -44,12 +44,17 @@ export const searchProductHandler = async (req: Request, res: Response) => {
 }
 
 export const createProductHandler = async (req: Request, res: Response ) => {
-const { name, description, price, stock   } = req.body
+  const file = req.file
+  if (!file)throw new Error ('Image is required')
+  const imageUrl = `/public/upload${file.filename}`
+
+    const { name, description, price, stock} = req.body
     const data = {
       name : name.toString(),
       description : description.toString(), 
       price : Number(price),
-      stock : Number(stock) 
+      stock : Number(stock),
+      image: imageUrl
     }
 
     const users = await createProduct(data)
