@@ -18,21 +18,15 @@ app.use(helmet())
 app.use(cors())
 app.use(morgan('dev'))
 app.use(express.json())
+app.set('query panser', 'extended')
 app.use(express.static("public"))
+
 
 app.use ((req: Request, _res: Response, next: NextFunction ) => {
   console.log(`Request masuk: ${req.method}:${req.path}`);
   req.startTime = Date.now()
   next()
 })
-
-
-
-
-
-
-
-
 
 
 app.get('/', (_req: Request, res: Response) => {

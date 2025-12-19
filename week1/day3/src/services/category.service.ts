@@ -4,15 +4,53 @@ import { getPrisma } from '../prisma';
 
 const prisma = getPrisma()
 
-// Get All Categories
-export const getAllCategories = async () : Promise<{Category:Category[], total: number}> => {
-const category = await prisma.category.findMany({
-    where : {deletedAt : null}
-}) 
-    const total = category.length
 
-    return { Category: category, total}
-};
+interface FindAllParams {
+  page: number
+  limit: number
+  search?: {
+    name?: string,
+  }
+  sortBy?: string
+  sortOrder?: "asc" | "desc"
+}
+
+interface CategoryListRespone{
+    category:Category[], 
+    total: number, 
+    totalPages: number, 
+    currentPage: number 
+}
+
+
+
+// Get All Categories
+export const getAllCategories = async (params: FindAllParams) : Promise<CategoryListRespone> => {
+    const { page, limit, search, sortBy, sortOrder} = params
+    const skip = (page - 1 ) * limit
+    const whereClause : any = {
+      deletedAt : null
+    }
+
+    if (search?.name){whereClause.name = { contains: search.name, mode: "intensive"}}
+
+    const category = await prisma.category.findMany({
+      skip: skip,
+      take: limit,
+      where: whereClause,
+      orderBy: sortBy? { [sortBy] : sortOrder || "desc"} : { createdAt : "desc"}
+    })
+    const total = await prisma.product.count({
+      where: whereClause
+    })
+
+    return { 
+      category,
+      total, 
+      totalPages: Math.ceil( total/limit), 
+      currentPage: page }
+}
+
 
 // Get Category by ID
 export const getCategoryById = async (id: string) => { 

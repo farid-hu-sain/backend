@@ -1,18 +1,35 @@
 import type { Request, Response } from "express"
 import { successResponse } from "../utils/response"
-import { createUser, deleteUser, getAllUsers, getUserById, searchUser, updateUser } from "../services/user.service"
+import { createUser, deleteUser, getAllUsers, getUserById, updateUser } from "../services/user.service"
 
 
-export const getAllUsersHandler =  async (_req: Request, res: Response) => {
-    const { User, total} = await getAllUsers()
+export const getAllUsersHandler =  async ( req: Request, res: Response) => {
+    const page = Number(req.query.page) || 1
+    const limit = Number(req.query.limit) || 10
+    const search = req.query.search as any
+    const sortBy = req.query.sortBy as string
+    const sortOrder = (req.query.sortOrder as 'asc' || 'desc') || 'desc'
+
+    const result = await getAllUsers({
+      page,
+      limit,
+      search,
+      sortBy,
+      sortOrder
+    })
+
+    const pagination = {
+      page: result.currentPage,
+      limit,
+      total: result.total,
+      totalPages: result.totalPages
+    }
 
     successResponse(
         res,
         'User berhasil ditambahkan',
-        {
-                jumlah: total,
-                data: User
-        }
+        result.user,
+        pagination
     )
     
 }
@@ -32,16 +49,7 @@ export const getUserByIdHandler = async (req: Request, res: Response) => {
    )
 }
 
-export const searchUserHandler = async (req: Request, res: Response) => {
-  const { name} = req.query;
 
-  const result = await searchUser(name?.toString(), )
-  
-  res.json({
-    success: true,
-    filtered_result: result
-  });
-}
 
 export const createUserHandler = async (req: Request, res: Response ) => {
 const { username, email, password_hash   } = req.body

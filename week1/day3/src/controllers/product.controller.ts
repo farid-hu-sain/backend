@@ -1,18 +1,35 @@
 import type { Request, Response } from "express"
 import { successResponse } from "../utils/response"
-import { createProduct, deleteProduct, getAllProduct, getProductById, searchProduct, updateProduct } from "../services/product.service"
+import { createProduct, deleteProduct, getAllProduct, getProductById, updateProduct } from "../services/product.service"
 
 
-export const getAllProductHandler =  async (_req: Request, res: Response) => {
-    const { Product, total} = await getAllProduct()
+export const getAllProductHandler =  async (req: Request, res: Response) => {
+    const page = Number(req.query.page) || 1
+    const limit = Number(req.query.limit) || 10
+    const search = req.query.search as any
+    const sortBy = req.query.sortBy as string
+    const sortOrder = (req.query.sortOrder as 'asc' | 'desc' ) || 'desc'
+
+    const result = await getAllProduct({
+      page,
+      limit,
+      search,
+      sortBy,
+      sortOrder
+    })
+
+    const pagination = {
+      page: result.currentPage,
+      limit,
+      total: result.total,
+      totalPages: result.totalPages
+    }
 
     successResponse(
         res,
         'Product berhasil ditambahkan',
-        {
-                jumlah: total,
-                data: Product
-        }
+        result.product,
+        pagination
     )
     
 }
@@ -30,17 +47,6 @@ export const getProductByIdHandler = async (req: Request, res: Response) => {
       "product sudah diambil",
       product
    )
-}
-
-export const searchProductHandler = async (req: Request, res: Response) => {
-  const { name} = req.query;
-
-  const result = await searchProduct(name?.toString(), )
-  
-  res.json({
-    success: true,
-    filtered_result: result
-  });
 }
 
 export const createProductHandler = async (req: Request, res: Response ) => {

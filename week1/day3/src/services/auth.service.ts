@@ -6,7 +6,7 @@ import jwt from 'jsonwebtoken';
 const prisma = getPrisma()
 
 export const register = async (data: {
-    name: string;
+    username: string;
     email: string;
     password: string;
     role?: string
@@ -21,7 +21,7 @@ export const register = async (data: {
     const user =  await prisma.user.create({
         data: {
             email: data.email,
-            name: data.name,
+            username: data.username,
             password_hash: hashedPassword,
             role: data.role || "USER"
         },

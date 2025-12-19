@@ -3,14 +3,60 @@ import { getPrisma } from "../prisma";
 
 const prisma = getPrisma()
 
-export const getAllUsers = async () : Promise<{User:User[], total: number } > => {
-    const User = await prisma.user.findMany({
-      where:{ deletedAt: null }
-    })
-    const total = User.length
-    
 
-    return { User : User , total}
+interface FindAllParams {
+  page: number
+  limit: number
+  search?: {
+    username?: string,
+    email?: string,
+    
+  }
+  sortBy?: string
+  sortOrder?: "asc" | "desc"
+}
+
+interface UserListRespone{
+    user:User[], 
+    total: number, 
+    totalPages: number, 
+    currentPage: number 
+}
+
+
+export const getAllUsers = async (params: FindAllParams) : Promise<UserListRespone> => {
+    const { page, limit, search, sortBy, sortOrder} = params
+
+    const skip = (page - 1) * limit
+
+    const whereClause : any = {
+      deletedAt : null
+    }
+
+    if (search?.username) {whereClause.username = {contains : search.username, mode: "intensive" }}
+    if (search?.email) {whereClause.email = {contains: search.email, mode: "intensive" }} 
+
+    const user = await prisma.user.findMany({
+      skip: skip,
+      take: limit,
+      where: whereClause,
+      orderBy: sortBy? { [sortBy] : sortOrder || "desc"} : { createdAt : "desc"},
+      include: {
+        profile: true,
+        orders: true
+      }
+    })
+
+    const total = await prisma.user.count({
+      where: whereClause
+    })
+    
+    return {  
+      user,
+      total,
+      totalPages: Math.ceil(total/limit),
+      currentPage: page
+    }
 }
 
 export const getUserById = async (id: string) => { const numId = parseInt(id); 
@@ -28,20 +74,6 @@ const user = await prisma.user.findUnique({
 return user
 }
 
-export const searchUser = async (username? : string,) => {
-    const allUsers = await prisma.user.findMany({
-      where: {deletedAt: null}
-    })
-    
-    let result = allUsers
-      if (username) {
-        result = result.filter(p => 
-          p.username.toLowerCase().includes((username as string).toLowerCase())
-        );
-      }
-
-    return result
-}
 
 export const createUser = async (data: {username: string, email: string, password_hash: string}) : Promise<User> => {
       return await prisma.user.create({ data:{

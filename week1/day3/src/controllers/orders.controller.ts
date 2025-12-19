@@ -33,19 +33,37 @@ export const checkoutHandler = async (req: Request, res: Response) => {
 
 
 
-export const getAllOrderHandler =  async (_req: Request, res: Response) => {
-    const { orders, total} = await getAllOrder()
+export const getAllOrderHandler =  async (req: Request, res: Response) => {
+    const page = Number(req.query.page) || 1
+    const limit = Number(req.query.limit) || 10
+    const search = req.query.search as any
+    const sortBy = req.query.sortBy as string
+    const sortOrder = (req.query.sortOrder as 'asc' | 'desc' ) || 'desc'
+
+    const result = await getAllOrder({
+      page,
+      limit,
+      search,
+      sortBy,
+      sortOrder
+    })
+
+    const pagination = {
+      page: result.currentPage,
+      limit,
+      total: result.total,
+      totalPages: result.totalPages
+    }
 
     successResponse(
         res,
-        'Order Item berhasil ditambahkan',
-        {
-                jumlah: total,
-                data: orders
-        }
+        'Order berhasil ditambahkan',
+        result.order,
+        pagination
     )
     
 }
+
 
 export const getOrderByIdHandler = async (req: Request, res: Response) => {
     if (!req.params.id) {

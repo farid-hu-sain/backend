@@ -14,6 +14,25 @@ export interface OrderItemInput {
   quantity: number
 }
 
+
+interface FindAllParams {
+  page: number
+  limit: number
+  search?: {
+    userId?: number,
+  }
+  sortBy?: string
+  sortOrder?: "asc" | "desc"
+}
+
+interface OrderListRespone{
+    order:Order[], 
+    total: number, 
+    totalPages: number, 
+    currentPage: number 
+}
+
+
 export const checkoutOrder = async (data: CreateOrder, userId: number) => {
   return prisma.$transaction(async (tx) => {
 
@@ -81,15 +100,39 @@ export const checkoutOrder = async (data: CreateOrder, userId: number) => {
 
 // ==========================================================================
 
-export const getAllOrder = async (): Promise<{ orders: Order[], total: number }> => {
-  const orders = await prisma.order.findMany({
-    where: { deletedAt: null },
-    orderBy: { createdAt: 'desc' } // ✅ Tambahkan sorting
-  })
-  const total = orders.length
+export const getAllOrder = async (params: FindAllParams) : Promise<OrderListRespone> => {
+    const { page, limit, search, sortBy, sortOrder} = params
 
-  return { orders, total } // ✅ Perbaiki property name
+    const skip = (page - 1 ) * limit
+    
+    const whereClause : any = {
+      deletedAt : null
+    }
+    if (search?.userId) {whereClause.userId = { equal : search.userId}}
+
+
+    const order = await prisma.order.findMany({
+      skip: skip,
+      take: limit,
+      where: whereClause,
+      orderBy: sortBy? { [sortBy] : sortOrder || "desc"} : { createdAt : "desc"},
+      include: { 
+        orderItems: true,
+        user: true}
+    })
+    const total = await prisma.product.count({
+      where: whereClause
+    })
+
+
+    return { 
+      order,
+      total, 
+      totalPages: Math.ceil( total/limit), 
+      currentPage: page }
 }
+
+
 
 export const getOrderById = async (id: string) => {
   const numId = Number(id)

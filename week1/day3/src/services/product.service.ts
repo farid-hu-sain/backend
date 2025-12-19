@@ -3,14 +3,58 @@ import { getPrisma } from "../prisma";
 
 const prisma = getPrisma()
 
-export const getAllProduct = async () : Promise<{Product:Product[], total: number } > => {
-    const product = await prisma.product.findMany({
-      where:{ deletedAt: null }
-    })
-    const total = product.length
-    
+interface FindAllParams {
+  page: number
+  limit: number
+  search?: {
+    name?: string,
+    max_price?: number,
+    min_price?: number
+  }
+  sortBy?: string
+  sortOrder?: "asc" | "desc"
+}
 
-    return { Product : product , total}
+interface ProductListRespone{
+    product:Product[], 
+    total: number, 
+    totalPages: number, 
+    currentPage: number 
+}
+
+
+export const getAllProduct = async (params: FindAllParams) : Promise<ProductListRespone> => {
+    const { page, limit, search, sortBy, sortOrder} = params
+
+    const skip = (page - 1 ) * limit
+    
+    const whereClause : any = {
+      deletedAt : null
+    }
+
+    if (search?.name){whereClause.name = { contains: search.name, mode: "intensive"}}
+    if (search?.min_price) {whereClause.min_price = { gte : search.min_price}}
+    if (search?.max_price) {whereClause.max_price = {lte : search.max_price}}
+
+
+
+    const product = await prisma.product.findMany({
+      skip: skip,
+      take: limit,
+      where: whereClause,
+      orderBy: sortBy? { [sortBy] : sortOrder || "desc"} : { createdAt : "desc"},
+      include: { category: true}
+    })
+    const total = await prisma.product.count({
+      where: whereClause
+    })
+
+
+    return { 
+      product,
+      total, 
+      totalPages: Math.ceil( total/limit), 
+      currentPage: page }
 }
 
 export const getProductById = async (id: string) => { const numId = parseInt(id); 
@@ -28,20 +72,6 @@ const product = await prisma.product.findUnique({
 return product
 }
 
-export const searchProduct = async (name? : string,) => {
-    const allUsers = await prisma.product.findMany({
-      where: {deletedAt: null}
-    })
-    
-    let result = allUsers
-      if (name) {
-        result = result.filter(p => 
-          p.name.toLowerCase().includes((name as string).toLowerCase())
-        );
-      }
-
-    return result
-}
 
 export const createProduct = async (data: {name: string, description: string, price: number, stock: number, image: string}) : Promise<Product> => {
       return await prisma.product.create({ data:{

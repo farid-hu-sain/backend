@@ -3,8 +3,6 @@ model Order {
     userId Int
     total  Decimal @db.Decimal(10, 2)
 
-    
-
     user       User @relation(fields: [userId], references: [id])
     orderItems OrderItems[]
 

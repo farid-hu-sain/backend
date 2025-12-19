@@ -1,11 +1,11 @@
 import { Router } from "express"
-import { createCategoryHandler, getAllCategoriesHandler, getCategoryByIdHandler, removeCategoryHandler, searchCategoryHandler } from "../controllers/category.controller";
+import { createCategoryHandler, getAllCategoryHandler, getCategoryByIdHandler, removeCategoryHandler, searchCategoryHandler } from "../controllers/category.controller";
 import { validate } from "../utils/validator";
 import { createCategoryValidation, getCategoryByIdValidation } from "../middlewares/category.validation";
 
 const router = Router()
 
-router.get('/', getAllCategoriesHandler)
+router.get('/', getAllCategoryHandler)
 
 router.get('/:id',validate(getCategoryByIdValidation), getCategoryByIdHandler);
 
