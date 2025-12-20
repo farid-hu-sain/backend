@@ -1,7 +1,5 @@
-import type { Product} from "../generated/client"
-import { getPrisma } from "../prisma";
-
-const prisma = getPrisma()
+import type { Prisma, Product} from "../generated/client"
+import * as productRepo from "../repository/product.repository"
 
 interface FindAllParams {
   page: number
@@ -28,26 +26,19 @@ export const getAllProduct = async (params: FindAllParams) : Promise<ProductList
 
     const skip = (page - 1 ) * limit
     
-    const whereClause : any = {
+    const whereClause : Prisma.ProductWhereInput = {
       deletedAt : null
     }
 
-    if (search?.name){whereClause.name = { contains: search.name, mode: "intensive"}}
-    if (search?.min_price) {whereClause.min_price = { gte : search.min_price}}
-    if (search?.max_price) {whereClause.max_price = {lte : search.max_price}}
+    if (search?.name){whereClause.name = { contains: search.name, mode: "insensitive"}}
+    if (search?.min_price) {whereClause.price = { gte : search.min_price}}
+    if (search?.max_price) {whereClause.price = {lte : search.max_price}}
 
+    const sortCriteria :  Prisma.ProductOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
 
-
-    const product = await prisma.product.findMany({
-      skip: skip,
-      take: limit,
-      where: whereClause,
-      orderBy: sortBy? { [sortBy] : sortOrder || "desc"} : { createdAt : "desc"},
-      include: { category: true}
-    })
-    const total = await prisma.product.count({
-      where: whereClause
-    })
+    const product = await productRepo.list(skip, limit, whereClause, sortCriteria)
+    
+    const total = await productRepo.countAll(whereClause)
 
 
     return { 
@@ -57,14 +48,12 @@ export const getAllProduct = async (params: FindAllParams) : Promise<ProductList
       currentPage: page }
 }
 
-export const getProductById = async (id: string) => { const numId = parseInt(id); 
 
-const product = await prisma.product.findUnique({
-  where: {id : numId,
-          deletedAt: null
-  }
-})
+export const getProductById = async (id: string) : Promise<Product>=> {  
+const numId = parseInt (id)
 
+
+const product = await productRepo.findById(numId)
     if (!product) {
      throw new Error ('Product tidak ditemukan')
     }
@@ -74,34 +63,20 @@ return product
 
 
 export const createProduct = async (data: {name: string, description: string, price: number, stock: number, image: string}) : Promise<Product> => {
-      return await prisma.product.create({ data:{
-        name: data.name,
-        description: data.description,
-        price: data.price,
-        stock: data.stock,
-        image: data.image},
-       })
+      return await productRepo.create(data)
 }
 
-export const updateProduct = async (id: string, data : Partial<Product>) => {
-    await getProductById(id)
 
-    const numid = parseInt(id);
+export const updateProduct = async (id: string, data : Partial<Product>) : Promise<Product> => {
+  await getProductById(id)
 
-    return prisma.product.update({
-      where: { id: numid},
-      data : {
-        ...data,
-        deletedAt: null
-      }
-    })
+  const numId = parseInt(id)
+
+  return await productRepo.update(numId, data)
 }
 
 export const deleteProduct = async (id: string) => {
-    const numid = parseInt(id);
+const numId = parseInt (id)
 
-    return await prisma.product.update({
-        where: {id: numid}, 
-        data: { deletedAt: null }
-    })
+    return await productRepo.softdelete(numId)
 }

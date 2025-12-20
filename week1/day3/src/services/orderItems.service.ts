@@ -1,77 +1,80 @@
-import type { OrderItems} from "../generated/client"
-import { getPrisma } from "../prisma";
+import type { Prisma, OrderItems} from "../generated/client"
+import * as orderItemsRepo from "../repository/orderItems.repository"
 
-const prisma = getPrisma()
-
-export const getAllOrderItem = async () : Promise<{OrderItem:OrderItems[], total: number } > => {
-    const orderItem = await prisma.orderItems.findMany({
-      where:{ deletedAt: null }
-    })
-    const total = orderItem.length
-    
-
-    return { OrderItem : orderItem , total}
+interface FindAllParams {
+  page: number
+  limit: number
+  search?: {
+    orderId?: number,
+    productId?: number,
+  }
+  sortBy?: string
+  sortOrder?: "asc" | "desc"
 }
 
-export const getOrderItemById = async (id: string) => { const numId = parseInt(id); 
+interface OrderItemsListRespone{
+    orderItems:OrderItems[], 
+    total: number, 
+    totalPages: number, 
+    currentPage: number 
+}
 
-const orderItem = await prisma.orderItems.findUnique({
-  where: {id : numId,
-          deletedAt: null
-  },
-})
 
-    if (!orderItem) {
-     throw new Error ('order Item tidak ditemukan')
+export const getAllOrderItems = async (params: FindAllParams) : Promise<OrderItemsListRespone> => {
+    const { page, limit, search, sortBy, sortOrder} = params
+
+    const skip = (page - 1 ) * limit
+    
+    const whereClause : Prisma.OrderItemsWhereInput = {
+      deletedAt : null
     }
 
-return orderItem
-}
+    if (search?.orderId) {whereClause.orderId = { equals: Number(search.orderId) }}
+    if (search?.productId) {whereClause.productId = { equals: Number(search.productId) }}
 
-export const searchOrderItem = async (id? : number) => {
-    const allOrderItem = await prisma.orderItems.findMany({
-      where: {deletedAt: null}
-    })
+    const sortCriteria :  Prisma.OrderItemsOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
+
+    const orderItems = await orderItemsRepo.list(skip, limit, whereClause, sortCriteria)
     
-    let result = allOrderItem
-      if (id) {
-        result = result.filter(p => p.id = Number(id)
-        );
-      }
-    
-    return result
+    const total = await orderItemsRepo.countAll(whereClause)
+
+
+    return { 
+      orderItems,
+      total, 
+      totalPages: Math.ceil( total/limit), 
+      currentPage: page }
 }
 
-export const createOrderItem = async (data: {id: number, orderId: number, productId: number, quantity: number}) : Promise<OrderItems> => {
-      return await prisma.orderItems.create({ data:{
-        id: data.id,
-        productId: data.productId,
-        orderId: data.orderId,
-        quantity: data.quantity,
-        deletedAt: null },
-        
-       })
+
+export const getOrderItemsById = async (id: string) : Promise<OrderItems>=> {  
+const numId = parseInt (id)
+
+
+const orderItems = await orderItemsRepo.findById(numId)
+    if (!orderItems) {
+     throw new Error ('OrderItems tidak ditemukan')
+    }
+
+return orderItems
 }
 
-export const updateOrderItem = async (id: string, data : Partial<OrderItems>) => {
-    await getOrderItemById(id)
 
-    const numid = parseInt(id);
-
-    return prisma.orderItems.update({
-      where: { id: numid},
-      data : {
-        ...data,
-        deletedAt: null
-      }
-    })
+export const createOrderItems = async (data: Prisma.OrderItemsCreateInput) : Promise<OrderItems> => {
+  return await orderItemsRepo.create(data);
 }
 
-export const deleteOrderItem = async (id: string) => {
-    const numid = parseInt(id);
 
-    return await prisma.orderItems.update({
-        where: {id: numid}, 
-        data: { deletedAt: null }
-    })
+export const updateOrderItems = async (id: string, data : Partial<OrderItems>) : Promise<OrderItems> => {
+  await getOrderItemsById(id)
+
+  const numId = parseInt(id)
+
+  return await orderItemsRepo.update(numId, data)
+}
+
+export const deleteOrderItems = async (id: string) => {
+const numId = parseInt (id)
+
+    return await orderItemsRepo.softdelete(numId)
 }

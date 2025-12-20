@@ -1,26 +1,58 @@
-import type {Profile } from "../generated/client"
-import { getPrisma } from "../prisma";
+import type { Prisma, Profile} from "../generated/client"
+import * as profileRepo from "../repository/profile.repository"
 
-const prisma = getPrisma()
-
-export const getAllProfile = async () : Promise<{Profile:Profile[], total: number } > => {
-    const Profile = await prisma.profile.findMany({
-      where:{ deletedAt: null }
-    })
-    const total = Profile.length
-    
-
-    return { Profile : Profile , total}
+interface FindAllParams {
+  page: number
+  limit: number
+  search?: {
+    name?: string,
+    gender?: string
+  }
+  sortBy?: string
+  sortOrder?: "asc" | "desc"
 }
 
-export const getProfileById = async (id: string) => { const numId = parseInt(id); 
+interface ProfileListRespone{
+    profile:Profile[], 
+    total: number, 
+    totalPages: number, 
+    currentPage: number 
+}
 
-const profile = await prisma.profile.findUnique({
-  where: {id : numId,
-          deletedAt: null
-  }
-})
 
+export const getAllProfile = async (params: FindAllParams) : Promise<ProfileListRespone> => {
+    const { page, limit, search, sortBy, sortOrder} = params
+
+    const skip = (page - 1 ) * limit
+    
+    const whereClause : Prisma.ProfileWhereInput = {
+      deletedAt : null
+    }
+
+    if (search?.name){whereClause.name = { contains: search.name, mode: "insensitive"}}
+    if (search?.gender){whereClause.gender = { contains: search.gender, mode: "insensitive"}}
+  
+
+    const sortCriteria :  Prisma.ProfileOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
+
+    const profile = await profileRepo.list(skip, limit, whereClause, sortCriteria)
+    
+    const total = await profileRepo.countAll(whereClause)
+
+
+    return { 
+      profile,
+      total, 
+      totalPages: Math.ceil( total/limit), 
+      currentPage: page }
+}
+
+
+export const getProfileById = async (id: string) : Promise<Profile>=> {  
+const numId = parseInt (id)
+
+
+const profile = await profileRepo.findById(numId)
     if (!profile) {
      throw new Error ('Profile tidak ditemukan')
     }
@@ -28,52 +60,22 @@ const profile = await prisma.profile.findUnique({
 return profile
 }
 
-export const searchProfile = async (name? : string,) => {
-    const allUsers = await prisma.profile.findMany({
-      where: {deletedAt: null}
-    })
-    
-    let result = allUsers
-      if (name) {
-        result = result.filter(p => 
-          p.name.toLowerCase().includes((name as string).toLowerCase())
-        );
-      }
 
-    return result
+export const createProfile = async (data: {name: string, gender: string, address: string, profile_picture_url: string, user: { connect: { id: number } };}) : Promise<Profile> => {
+      return await profileRepo.create(data)
 }
 
-export const createProfile = async (data: {name: string, gender: string, address: string, profile_picture_url: string, userId: number}) : Promise<Profile> => {
-      return await prisma.profile.create({ data:{
-        name: data.name,
-        gender: data.gender,
-        address: data.address,
-        profile_picture_url: data.profile_picture_url,
-        userId: data.userId,
-        deletedAt: null },
-        
-       })
-}
 
-export const updateProfile = async (id: string, data : Partial<Profile>) => {
-    await getProfileById(id)
+export const updateProfile = async (id: string, data : Partial<Profile>) : Promise<Profile> => {
+  await getProfileById(id)
 
-    const numid = parseInt(id);
+  const numId = parseInt(id)
 
-    return prisma.profile.update({
-      where: { id: numid},
-      data : {
-        ...data,
-        deletedAt: null
-      }
-    })
+  return await profileRepo.update(numId, data)
 }
 
 export const deleteProfile = async (id: string) => {
-    const numid = parseInt(id);
+const numId = parseInt (id)
 
-    return await prisma.profile.update({
-        where: {id: numid}, 
-        data: { deletedAt: null }
-    })
+    return await profileRepo.softdelete(numId)
 }

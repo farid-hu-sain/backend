@@ -1,16 +1,12 @@
-import type { User} from "../generated/client"
-import { getPrisma } from "../prisma";
-
-const prisma = getPrisma()
-
+import type { Prisma, User} from "../generated/client"
+import * as userRepo from "../repository/user.repository"
 
 interface FindAllParams {
   page: number
   limit: number
   search?: {
     username?: string,
-    email?: string,
-    
+    emai?: string
   }
   sortBy?: string
   sortOrder?: "asc" | "desc"
@@ -24,86 +20,61 @@ interface UserListRespone{
 }
 
 
-export const getAllUsers = async (params: FindAllParams) : Promise<UserListRespone> => {
+export const getAllUser = async (params: FindAllParams) : Promise<UserListRespone> => {
     const { page, limit, search, sortBy, sortOrder} = params
 
-    const skip = (page - 1) * limit
-
-    const whereClause : any = {
+    const skip = (page - 1 ) * limit
+    
+    const whereClause : Prisma.UserWhereInput = {
       deletedAt : null
     }
 
-    if (search?.username) {whereClause.username = {contains : search.username, mode: "intensive" }}
-    if (search?.email) {whereClause.email = {contains: search.email, mode: "intensive" }} 
+    if (search?.username){whereClause.username = { contains: search.username, mode: "insensitive"}}
+    if (search?.emai){whereClause.email = { contains: search.emai, mode: "insensitive"}}
 
-    const user = await prisma.user.findMany({
-      skip: skip,
-      take: limit,
-      where: whereClause,
-      orderBy: sortBy? { [sortBy] : sortOrder || "desc"} : { createdAt : "desc"},
-      include: {
-        profile: true,
-        orders: true
-      }
-    })
+    const sortCriteria :  Prisma.UserOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
 
-    const total = await prisma.user.count({
-      where: whereClause
-    })
+    const user = await userRepo.list(skip, limit, whereClause, sortCriteria)
     
-    return {  
+    const total = await userRepo.countAll(whereClause)
+
+
+    return { 
       user,
-      total,
-      totalPages: Math.ceil(total/limit),
-      currentPage: page
-    }
+      total, 
+      totalPages: Math.ceil( total/limit), 
+      currentPage: page }
 }
 
-export const getUserById = async (id: string) => { const numId = parseInt(id); 
 
-const user = await prisma.user.findUnique({
-  where: {id : numId,
-          deletedAt: null
-  }
-})
+export const getUserById = async (id: string) : Promise<User>=> {  
+const numId = parseInt (id)
 
+
+const user = await userRepo.findById(numId)
     if (!user) {
-     throw new Error ('User tidak ditemukan')
+     throw new Error ('user tidak ditemukan')
     }
 
 return user
 }
 
 
-export const createUser = async (data: {username: string, email: string, password_hash: string}) : Promise<User> => {
-      return await prisma.user.create({ data:{
-        username: data.username,
-        email: data.email,
-        password_hash: data.password_hash,
-        deletedAt: null },
-        
-       })
+export const createUser = async (data: {username: string,email:string, password_hash: string, role: string}) : Promise<User> => {
+      return await userRepo.create(data)
 }
 
-export const updateUser = async (id: string, data : Partial<User>) => {
-    await getUserById(id)
 
-    const numid = parseInt(id);
+export const updateUser = async (id: string, data : Partial<User>) : Promise<User> => {
+  await getUserById(id)
 
-    return prisma.user.update({
-      where: { id: numid},
-      data : {
-        ...data,
-        deletedAt: null
-      }
-    })
+  const numId = parseInt(id)
+
+  return await userRepo.update(numId, data)
 }
 
 export const deleteUser = async (id: string) => {
-    const numid = parseInt(id);
+const numId = parseInt (id)
 
-    return await prisma.user.update({
-        where: {id: numid}, 
-        data: { deletedAt: null }
-    })
+    return await userRepo.softdelete(numId)
 }
