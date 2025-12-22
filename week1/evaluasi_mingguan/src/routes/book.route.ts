@@ -1,20 +1,18 @@
 import { Router } from "express"
-import { createBookHandler, getAllBooksHandler, getBookByIdHandler, removeBookHandler, searchBookHandler, updateBookHandler } from "../controllers/book.controller"
-import {  createBookValidation, getBookByIdValidation, validate } from "../middlewares/book.validation"
-
+import { createBookHandler, getAllBookHandler, getBookByIdHandler, removeBookHandler, updateBookHandler } from "../controllers/book.controller"
+import {  createBookValidation, getBookByIdValidation} from "../middlewares/book.validation"
+import { validate } from "../utils/validator"
+import { authenticate, AdminOnly } from "../middlewares/auth.middleware"
+import { upload } from "../middlewares/upload.middleware"
 
 const router = Router()
 
-router.get('/', getAllBooksHandler)
-
+router.get('/', getAllBookHandler)
 router.get('/:id', validate(getBookByIdValidation), getBookByIdHandler)
 
-router.get('/:search', searchBookHandler)
 
-router.post('/', validate(createBookValidation), createBookHandler)
-
-router.put('/:id', updateBookHandler)
-
-router.delete('/:id', removeBookHandler)
+router.post('/', authenticate,upload.single("image") , AdminOnly, validate(createBookValidation), createBookHandler)
+router.put('/:id', authenticate, AdminOnly,  updateBookHandler)
+router.delete('/:id', authenticate, AdminOnly, removeBookHandler)
 
 export default router

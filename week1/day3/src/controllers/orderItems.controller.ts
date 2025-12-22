@@ -1,10 +1,10 @@
 import type { Request, Response } from "express"
 import { successResponse } from "../utils/response"
-import { createOrderItem, deleteOrderItem, getAllOrderItem, getOrderItemById, searchOrderItem, updateOrderItem} from "../services/orderItems.service"
+import { createOrderItem, deleteOrderItem, getAllOrderItems, getOrderItemById, searchOrderItem, updateOrderItem} from "../services/orderItems.service"
 
 
 export const getAllOrderItemHandler =  async (_req: Request, res: Response) => {
-    const { OrderItem, total} = await getAllOrderItem()
+    const { OrderItem, total} = await getAllOrderItems()
 
     successResponse(
         res,

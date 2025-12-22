@@ -20,7 +20,7 @@ const config: runtime.GetPrismaClientConfig = {
   "clientVersion": "7.1.0",
   "engineVersion": "ab635e6b9d606fa5c8fb8b1a7f909c3c3c1c98ba",
   "activeProvider": "postgresql",
-  "inlineSchema": "model Book {\n  id       Int     @id @default(autoincrement())\n  judul    String\n  penulis  String\n  penerbit String\n  status   Boolean\n\n  categoryId Int? // Foreign Key\n  category   Category? @relation(fields: [categoryId], references: [id])\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  deletedAt DateTime?\n\n  @@map(\"Book\")\n}\n\nmodel Category {\n  id        Int    @id @default(autoincrement())\n  nama      String\n  deskripsi String\n\n  Book Book[]\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  deletedAt DateTime?\n\n  @@map(\"Category\")\n}\n\n// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?\n// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init\n\ngenerator client {\n  provider = \"prisma-client\"\n  output   = \"../generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n",
+  "inlineSchema": "model Book {\n  id       Int     @id @default(autoincrement())\n  judul    String\n  penulis  String\n  penerbit String\n  status   Boolean\n\n  categoryId Int? // Foreign Key\n  category   Category? @relation(fields: [categoryId], references: [id])\n\n  userId Int? // Foreign Key\n  user   User? @relation(fields: [userId], references: [id])\n\n  borrotItem BorrowItem[]\n  createdAt  DateTime     @default(now())\n  updatedAt  DateTime     @updatedAt\n\n  deletedAt DateTime?\n\n  @@map(\"books\")\n}\n\nmodel Borrow {\n  id Int @id @default(autoincrement())\n\n  userId Int // Foreign Key\n  user   User? @relation(fields: [userId], references: [id])\n\n  tanggal_Pinjam       DateTime  @default(now())\n  tanggal_Pengembalian DateTime?\n\n  borrowItem BorrowItem[]\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  deletedAt DateTime?\n\n  @@map(\"borrows\")\n}\n\nmodel BorrowItem {\n  id Int @id @default(autoincrement())\n\n  quantity Int @default(1)\n  returned Int @default(0)\n\n  borrowId Int\n  borrow   Borrow? @relation(fields: [borrowId], references: [id])\n\n  bookId Int\n  book   Book? @relation(fields: [bookId], references: [id])\n\n  createdAt DateTime  @default(now())\n  updatedAt DateTime  @updatedAt\n  deletedAt DateTime?\n\n  @@map(\"borrowItems\")\n}\n\nmodel Category {\n  id        Int    @id @default(autoincrement())\n  nama      String\n  deskripsi String\n\n  Book Book[]\n\n  createdAt DateTime @default(now())\n  updatedAt DateTime @updatedAt\n\n  deletedAt DateTime?\n\n  @@map(\"categories\")\n}\n\nmodel User {\n  id            Int    @id @default(autoincrement())\n  username      String @unique @default(\"\")\n  email         String @unique\n  password_hash String\n  role          String @default(\"MEMBER\")\n\n  createdAt DateTime  @default(now())\n  updatedAt DateTime  @updatedAt\n  deletedAt DateTime?\n\n  book   Book[]\n  borrow Borrow[]\n\n  @@map(\"users\")\n}\n\n// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?\n// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init\n\ngenerator client {\n  provider = \"prisma-client\"\n  output   = \"../generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n}\n",
   "runtimeDataModel": {
     "models": {},
     "enums": {},
@@ -28,7 +28,7 @@ const config: runtime.GetPrismaClientConfig = {
   }
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"Book\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"judul\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"penulis\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"penerbit\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"categoryId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"category\",\"kind\":\"object\",\"type\":\"Category\",\"relationName\":\"BookToCategory\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"Book\"},\"Category\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"nama\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"deskripsi\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"Book\",\"kind\":\"object\",\"type\":\"Book\",\"relationName\":\"BookToCategory\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"Category\"}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Book\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"judul\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"penulis\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"penerbit\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"status\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"categoryId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"category\",\"kind\":\"object\",\"type\":\"Category\",\"relationName\":\"BookToCategory\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"BookToUser\"},{\"name\":\"borrotItem\",\"kind\":\"object\",\"type\":\"BorrowItem\",\"relationName\":\"BookToBorrowItem\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"books\"},\"Borrow\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"userId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"user\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"BorrowToUser\"},{\"name\":\"tanggal_Pinjam\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"tanggal_Pengembalian\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"borrowItem\",\"kind\":\"object\",\"type\":\"BorrowItem\",\"relationName\":\"BorrowToBorrowItem\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"borrows\"},\"BorrowItem\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"quantity\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"returned\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"borrowId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"borrow\",\"kind\":\"object\",\"type\":\"Borrow\",\"relationName\":\"BorrowToBorrowItem\"},{\"name\":\"bookId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"book\",\"kind\":\"object\",\"type\":\"Book\",\"relationName\":\"BookToBorrowItem\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"borrowItems\"},\"Category\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"nama\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"deskripsi\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"Book\",\"kind\":\"object\",\"type\":\"Book\",\"relationName\":\"BookToCategory\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"categories\"},\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"username\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"password_hash\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"updatedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"deletedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"book\",\"kind\":\"object\",\"type\":\"Book\",\"relationName\":\"BookToUser\"},{\"name\":\"borrow\",\"kind\":\"object\",\"type\":\"Borrow\",\"relationName\":\"BorrowToUser\"}],\"dbName\":\"users\"}},\"enums\":{},\"types\":{}}")
 
 async function decodeBase64AsWasm(wasmBase64: string): Promise<WebAssembly.Module> {
   const { Buffer } = await import('node:buffer')
@@ -185,6 +185,26 @@ export interface PrismaClient<
   get book(): Prisma.BookDelegate<ExtArgs, { omit: OmitOpts }>;
 
   /**
+   * `prisma.borrow`: Exposes CRUD operations for the **Borrow** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Borrows
+    * const borrows = await prisma.borrow.findMany()
+    * ```
+    */
+  get borrow(): Prisma.BorrowDelegate<ExtArgs, { omit: OmitOpts }>;
+
+  /**
+   * `prisma.borrowItem`: Exposes CRUD operations for the **BorrowItem** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BorrowItems
+    * const borrowItems = await prisma.borrowItem.findMany()
+    * ```
+    */
+  get borrowItem(): Prisma.BorrowItemDelegate<ExtArgs, { omit: OmitOpts }>;
+
+  /**
    * `prisma.category`: Exposes CRUD operations for the **Category** model.
     * Example usage:
     * ```ts
@@ -193,6 +213,16 @@ export interface PrismaClient<
     * ```
     */
   get category(): Prisma.CategoryDelegate<ExtArgs, { omit: OmitOpts }>;
+
+  /**
+   * `prisma.user`: Exposes CRUD operations for the **User** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Users
+    * const users = await prisma.user.findMany()
+    * ```
+    */
+  get user(): Prisma.UserDelegate<ExtArgs, { omit: OmitOpts }>;
 }
 
 export function getPrismaClientClass(): PrismaClientConstructor {

@@ -1,7 +1,7 @@
 import type { Request, Response } from "express" 
 import {  checkoutOrder } from "../services/orders.service"
 import { successResponse } from "../utils/response"
-import { createOrder, deleteOrder, getAllOrder, getOrderById, searchOrder, updateOrder } from "../services/orders.service"
+import { createOrder, deleteOrder, getAllOrder, getOrderById, updateOrder } from "../services/orders.service"
 
 export interface OrderRequest extends Request {
     userId: number
@@ -78,17 +78,6 @@ export const getOrderByIdHandler = async (req: Request, res: Response) => {
       "Order sudah diambil",
       orderItem
    )
-}
-
-export const searchOrderHandler = async (req: Request, res: Response) => {
-  const { id  } = req.query;
-
-  const result = await searchOrder(Number(id))
-
-  res.json({
-    success: true,
-    filtered_result: result
-  });
 }
 
 export const createOrderHandler = async (req: Request, res: Response ) => {

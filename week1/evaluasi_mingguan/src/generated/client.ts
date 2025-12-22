@@ -45,7 +45,22 @@ export { Prisma }
  */
 export type Book = Prisma.BookModel
 /**
+ * Model Borrow
+ * 
+ */
+export type Borrow = Prisma.BorrowModel
+/**
+ * Model BorrowItem
+ * 
+ */
+export type BorrowItem = Prisma.BorrowItemModel
+/**
  * Model Category
  * 
  */
 export type Category = Prisma.CategoryModel
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel

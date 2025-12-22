@@ -1,65 +1,79 @@
+import type { Prisma, Category} from "../generated/client"
+import * as categoryRepo from "../repository/category.repository"
 
-import type { Category } from '../generated/client';
-import { getPrisma } from '../prisma';
+interface FindAllParams {
+  page: number
+  limit: number
+  search?: {
+    nama?: string,
+  }
+  sortBy?: string
+  sortOrder?: "asc" | "desc"
+}
 
-const prisma = getPrisma()
-
-// Get All Categories
-export const getAllCategories = async () : Promise<{Category:Category[], total: number}> => {
-const category = await prisma.category.findMany({
-    where : {deletedAt : null}
-}) 
-    const total = category.length
-
-    return { Category: category, total}
-};
-
-// Get Category by ID
-export const getCategoryById = async (id: string) => { 
-    const numId = parseInt(id)
-
-    return await prisma.category.findUnique({
-        where: { 
-            id: numId,
-            deletedAt: null }
-    })
-};
-
-
-export const createCategory = async (data: {nama: string, deskripsi: string }) : Promise<Category> => {
-      return await prisma.category.create({ data:{
-        nama: data.nama,
-        deskripsi: data.deskripsi,
-        deletedAt: new Date() },
-        
-       })
+interface CategoryListRespone{
+    category:Category[], 
+    total: number, 
+    totalPages: number, 
+    currentPage: number 
 }
 
 
-export const searchCategory = async (nama? : string) => {
-    const allUsers = await prisma.category.findMany({
-        where: {deletedAt: null}
-    })
-    let result = allUsers
+export const getAllCategory = async (params: FindAllParams) : Promise<CategoryListRespone> => {
+    const { page, limit, search, sortBy, sortOrder} = params
+
+    const skip = (page - 1 ) * limit
     
-      if (nama) {
-        result = result.filter(p => 
-          p.nama.toLowerCase().includes((nama as string).toLowerCase())
-        );
-      }   
-    return result
+    const whereClause : Prisma.CategoryWhereInput = {
+      deletedAt : null
+    }
+
+    if (search?.nama){whereClause.nama = { contains: search.nama, mode: "insensitive"}}
+
+
+    const sortCriteria :  Prisma.CategoryOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
+
+    const category = await categoryRepo.list(skip, limit, whereClause, sortCriteria)
+    
+    const total = await categoryRepo.countAll(whereClause)
+
+
+    return { 
+      category,
+      total, 
+      totalPages: Math.ceil( total/limit), 
+      currentPage: page }
 }
 
+
+export const getCategoryById = async (id: string) : Promise<Category>=> {  
+const numId = parseInt (id)
+
+
+const category = await categoryRepo.findById(numId)
+    if (!category) {
+     throw new Error ('Category tidak ditemukan')
+    }
+
+return category
+}
+
+
+export const createCategory = async (data: Prisma.CategoryCreateInput) : Promise<Category> => {
+      return await categoryRepo.create(data)
+}
+
+
+export const updateCategory = async (id: string, data : Partial<Category>) : Promise<Category> => {
+  await getCategoryById(id)
+
+  const numId = parseInt(id)
+
+  return await categoryRepo.update(numId, data)
+}
 
 export const deleteCategory = async (id: string) => {
-    const numId = parseInt(id);
+const numId = parseInt (id)
 
-    return await prisma.category.delete({
-        where: {id: numId,
-            deletedAt: null
-        }
-    })
-
-};
-
-
+    return await categoryRepo.softdelete(numId)
+}

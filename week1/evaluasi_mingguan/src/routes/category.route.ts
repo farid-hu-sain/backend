@@ -1,19 +1,19 @@
 import { Router } from "express"
-import { createCategoryHandler, getAllCategoriesHandler, getCategoryByIdHandler, removeCategoryHandler, searchCategoryHandler } from "../controllers/category.controller"
+import { createCategoryHandler, getAllCategoryHandler, getCategoryByIdHandler, removeCategoryHandler } from "../controllers/category.controller"
 import { createCategoryValidation, getCategoryByIdValidation } from "../middlewares/category.validation"
 import { validate } from "../utils/validator"
+import { AdminOnly, authenticate } from "../middlewares/auth.middleware"
 
 
 const router2 = Router()
 
-router2.get('/', getAllCategoriesHandler)
+router2.get('/', getAllCategoryHandler)
 
 router2.get('/:id', validate(getCategoryByIdValidation), getCategoryByIdHandler)
 
-router2.get('/:search', searchCategoryHandler)
 
-router2.post('/', validate(createCategoryValidation), createCategoryHandler)
+router2.post('/', authenticate, AdminOnly, validate(createCategoryValidation), createCategoryHandler)
 
-router2.delete('/:id', removeCategoryHandler)
+router2.delete('/:id', authenticate, AdminOnly, removeCategoryHandler)
 
 export default router2

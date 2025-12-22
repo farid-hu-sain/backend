@@ -10,5 +10,5 @@ model Category {
     updatedAt       DateTime    @updatedAt
     
     deletedAt       DateTime? 
-     @@map("Category")
+     @@map("categories")
 }

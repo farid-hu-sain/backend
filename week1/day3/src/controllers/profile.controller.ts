@@ -1,6 +1,6 @@
 import type { Request, Response } from "express"
 import { successResponse } from "../utils/response"
-import { createProfile, deleteProfile, getAllProfile, getProfileById, searchProfile, updateProfile } from "../services/profile.service"
+import { createProfile, deleteProfile, getAllProfile, getProfileById, updateProfile } from "../services/profile.service"
 
 
 
