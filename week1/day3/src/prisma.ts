@@ -5,7 +5,7 @@ import config from './utils/env'
 
 let prisma: PrismaClient
 
-export const getPrisma = () => {
+const getPrisma = () => {
     if (!prisma) {
         const pool = new Pool({ connectionString: config.DATABASE_URL })
         const adapter = new PrismaPg(pool)
@@ -14,3 +14,5 @@ export const getPrisma = () => {
     return prisma
 }
 
+const prismaIntance = getPrisma()
+export default prismaIntance

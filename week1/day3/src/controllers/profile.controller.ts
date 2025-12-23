@@ -1,87 +1,111 @@
 import type { Request, Response } from "express"
 import { successResponse } from "../utils/response"
-import { createProfile, deleteProfile, getAllProfile, getProfileById, updateProfile } from "../services/profile.service"
+import type { IProfileService } from "../services/profile.service"
 
 
+export interface IProfileController {
+  getAllProfileHandler(req: Request, res: Response) : Promise<void>
+  getProfileByIdHandler(req: Request, res: Response) : Promise<void>
+  createProfileHandler(req: Request, res: Response) : Promise<void>
+  updateProfileHandler(req: Request, res: Response) : Promise<void>
+  deleteProfileHandler (req: Request, res: Response) : Promise<void>
 
-export const getAllProfileHandler =  async (_req: Request, res: Response) => {
-    const { Profile, total} = await getAllProfile()
+}
+
+export class ProfileController implements IProfileController {
+  constructor (private profileService : IProfileService) {}
+
+
+async getAllProfileHandler  (req: Request, res: Response)  {
+    const page = Number(req.query.page) || 1
+    const limit = Number(req.query.limit) || 10
+    const search = req.query.search as any
+    const sortBy = req.query.sortBy as string
+    const sortOrder = (req.query.sortOrder as 'asc' | 'desc' ) || 'desc'
+
+    const result = await this.profileService.getAll({
+      page,
+      limit,
+      search,
+      sortBy,
+      sortOrder
+    })
+
+    const pagination = {
+      page: result.currentPage,
+      limit,
+      total: result.total,
+      totalPages: result.totalPages
+    }
 
     successResponse(
         res,
         'Profile berhasil ditambahkan',
-        {
-                jumlah: total,
-                data: Profile
-        }
+        result.profile,
+        pagination
     )
     
 }
-
-export const getProfileByIdHandler = async (req: Request, res: Response) => {
+async  getProfileByIdHandler (req: Request, res: Response)  {
     if (!req.params.id) {
        throw new Error('tidak ada param')
     }
 
-    const product = await getProfileById(req.params.id)
+    const profile = await this.profileService.getProfileById(req.params.id)
     
 
     successResponse(
       res,
       "profile sudah diambil",
-      product
+      profile
    )
 }
 
-export const searchProfileHandler = async (req: Request, res: Response) => {
-  const { name} = req.query;
+async createProfileHandler (req: Request, res: Response )  {
 
-  const result = await searchProfile(name?.toString(), )
-  
-  res.json({
-    success: true,
-    filtered_result: result
-  });
-}
+  const file = req.file
+  if (!file)throw new Error ('Image is required')
+  const imageUrl = `/public/upload${file.filename}`
 
-export const createProfileHandler = async (req: Request, res: Response ) => {
-const { name, gender, address, profile_picture_url, userId   } = req.body
+    const { name, gender, address, userId} = req.body
     const data = {
-      name : String(name),
-      gender : String(gender), 
-      address : String(address),
-      profile_picture_url : String(profile_picture_url),
+      name: name.toString(), 
+      gender: gender.toString(), 
+      address: address.toString(),
+      profile_picture_url: imageUrl, 
       userId: Number(userId)
     }
 
-    const profile = await createProfile(data)
+    const profiles = await this.profileService.createProfile(data)
 
   successResponse(
     res,
     "profile berhasil ditambakan",
-    profile,
+    profiles,
     null,
     201
   )
 
 }
 
-export const updateProfileHandler = async (req: Request, res: Response) => {
-  const product = updateProfile(req.params.id!, req.body)
+async updateProfileHandler (req: Request, res: Response)  {
+  const profile = await this.profileService.updateProfile(req.params.id!, req.body)
 
   successResponse(
     res,
     "profile berhasil di update",
-    product
+    profile
   );
 }
 
-export const removeProfileHandler =  (req: Request, res: Response) => {
-  const deleted = deleteProfile(req.params.id!)
+async deleteProfileHandler  (req: Request, res: Response) {
+  const deleted = await this.profileService.deleteProfile(req.params.id!)
 
   res.json({
     success: true,
     message: "Profile berhasil dihapus",
     data: deleted
   });
+}
+
 }

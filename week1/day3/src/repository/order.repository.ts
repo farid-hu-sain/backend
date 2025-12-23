@@ -1,61 +1,80 @@
-import { Prisma } from "../generated/client"
-import { getPrisma } from "../prisma"
+import type {  Prisma, PrismaClient, Order } from "../generated/client";
 
-const prisma = getPrisma()
-
-export const list = async ( 
-    skip : number, 
-    take: number, 
-    where: Prisma.OrderWhereInput,
-    orderBy: Prisma.OrderOrderByWithRelationInput
-) =>{
-    return await prisma.order.findMany ({
-        skip, 
-        take,
-        where,
-        orderBy,
-        include: {orderItems: true}
-    })
+export interface IOrderRepository {
+    list(
+        skip: number,
+        take: number,
+        where: Prisma.OrderWhereInput,
+        orderBy: Prisma.OrderOrderByWithRelationInput
+    ): Promise<Order[]>;
+    countAll(where: Prisma.OrderWhereInput): Promise<number>;
+    findById(id: number): Promise<Order | null>;
+    create(data: Prisma.OrderCreateInput): Promise<Order>;
+    update(id: number, data: Prisma.OrderUpdateInput): Promise<Order>;
+    softDelete(id: number): Promise<Order>
 }
 
-export async function countAll( where : Prisma.OrderWhereInput) {
-        return await prisma.order.count({ where } )
+export class OrderRepository implements IOrderRepository {
+    constructor(private prisma: PrismaClient) { }
+
+    async list(
+        skip: number,
+        take: number,
+        where: Prisma.OrderWhereInput,
+        orderBy: Prisma.OrderOrderByWithRelationInput
+    ): Promise<Order[]> {
+        return await this.prisma.order.findMany({
+            skip,
+            take,
+            where,
+            orderBy,
+            include: { 
+                orderItems: true,
+                user: true
+             }
+        })
+    }
+
+    async countAll(where: Prisma.OrderWhereInput): Promise<number> {
+        return await this.prisma.order.count({ where })
+    }
+
+    async findById(id: number): Promise<Order | null> {
+        return await this.prisma.order.findUnique({
+            where: {
+                id,
+                deletedAt: null,
+            },
+            include: {
+                orderItems: true,
+                user: true
+            }
+        })
+    }
+
+    async create(data: Prisma.OrderCreateInput): Promise<Order> {
+        return await this.prisma.order.create({ data })
+    }
+
+    async update(id: number, data: Prisma.OrderUpdateInput): Promise<Order> {
+        return await this.prisma.order.update({
+            where: {
+                id,
+                deletedAt: null,
+            },
+            data
+        })
+    }
+
+    async softDelete(id: number): Promise<Order> {
+        return await this.prisma.order.update({
+            where: {
+                id,
+                deletedAt: null,
+            },
+            data: {
+                deletedAt: new Date()
+            }
+        })
+    }
 }
-
-export async function findById( id: number) {
-    return await prisma.order.findUnique({ 
-        where: {
-            id,
-            deletedAt: null
-        },
-        include: {
-            orderItems: true
-        }
-    })
-}
-
-export async function create(data: Prisma.OrderCreateInput ) {
-    return await prisma.order.create ({data})
-}
-
-export async function update( id: number, data: Prisma.OrderUpdateInput) {
-    return await prisma.order.update ({
-        where: {id},
-        data
-    })
-}
-
-export async function softdelete(id: number) {
-    return await prisma.order.update({
-        where : {id},
-        data : {
-            deletedAt: new Date()
-        }
-    })
-}
-
-
-
-
-
-

@@ -7,7 +7,7 @@ import { errorHandler } from "./middlewares/error.handler";
 import userRouter from "./routes/user.route"
 import categoryRouter from "./routes/category.routes"
 import orderRouter from "./routes/order.routes"
-import orderItemRouter from "./routes/orderItem.routes"
+import orderItemRouter from "./routes/orderItems.routes"
 import productRouter from "./routes/product.route"
 import authRouter from "./routes/auth.route"
 import profileRouter from "./routes/profile.route"

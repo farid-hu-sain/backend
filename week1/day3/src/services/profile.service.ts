@@ -1,26 +1,37 @@
 import type { Prisma, Profile} from "../generated/client"
-import * as profileRepo from "../repository/profile.repository"
+import type { IProfileRepository } from "../repository/profile.repository"
 
 interface FindAllParams {
   page: number
   limit: number
   search?: {
     name?: string,
-    gender?: string
+    gender?: string,
+    address?: string,
+    profile_picture_url?: string
   }
   sortBy?: string
   sortOrder?: "asc" | "desc"
 }
 
-interface ProfileListRespone{
+export interface ProfileListRespone{
     profile:Profile[], 
     total: number, 
     totalPages: number, 
     currentPage: number 
 }
+export interface IProfileService {
+  getAll(params: FindAllParams) : Promise <ProfileListRespone>
+  getProfileById (id: string): Promise<Profile | null>;
+  createProfile(data: {name: string, gender: string, address: string, profile_picture_url: string,  userId: number }): Promise<Profile> 
+  updateProfile(id: string, data: Partial<Profile>) : Promise <Profile>
+  deleteProfile(id: string) : Promise<Profile>
+}
 
+export class ProfileService implements IProfileService { 
+    constructor (private profileRepo: IProfileRepository) {}
 
-export const getAllProfile = async (params: FindAllParams) : Promise<ProfileListRespone> => {
+       async getAll (params: FindAllParams) : Promise<ProfileListRespone>  {
     const { page, limit, search, sortBy, sortOrder} = params
 
     const skip = (page - 1 ) * limit
@@ -31,13 +42,12 @@ export const getAllProfile = async (params: FindAllParams) : Promise<ProfileList
 
     if (search?.name){whereClause.name = { contains: search.name, mode: "insensitive"}}
     if (search?.gender){whereClause.gender = { contains: search.gender, mode: "insensitive"}}
-  
 
     const sortCriteria :  Prisma.ProfileOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
 
-    const profile = await profileRepo.list(skip, limit, whereClause, sortCriteria)
+    const profile = await this.profileRepo.list(skip, limit, whereClause, sortCriteria)
     
-    const total = await profileRepo.countAll(whereClause)
+    const total = await this.profileRepo.countAll(whereClause)
 
 
     return { 
@@ -48,11 +58,11 @@ export const getAllProfile = async (params: FindAllParams) : Promise<ProfileList
 }
 
 
-export const getProfileById = async (id: string) : Promise<Profile>=> {  
+  async getProfileById (id: string): Promise<Profile | null>{  
 const numId = parseInt (id)
 
 
-const profile = await profileRepo.findById(numId)
+const profile = await this.profileRepo.findById(numId)
     if (!profile) {
      throw new Error ('Profile tidak ditemukan')
     }
@@ -61,21 +71,25 @@ return profile
 }
 
 
-export const createProfile = async (data: {name: string, gender: string, address: string, profile_picture_url: string, user: { connect: { id: number } };}) : Promise<Profile> => {
-      return await profileRepo.create(data)
+    async createProfile(data: {name: string, gender: string, address: string, profile_picture_url: string, userId: number }): Promise<Profile> {
+    return await this.profileRepo.create({
+        ...data,
+        user: { connect: { id: data.userId } }
+    });
 }
 
 
-export const updateProfile = async (id: string, data : Partial<Profile>) : Promise<Profile> => {
-  await getProfileById(id)
+    async updateProfile  (id: string, data : Partial<Profile>) : Promise<Profile>  {
+  await this.getProfileById(id)
 
   const numId = parseInt(id)
 
-  return await profileRepo.update(numId, data)
+  return await this.profileRepo.update(numId, data)
 }
 
-export const deleteProfile = async (id: string) => {
+    async deleteProfile  (id: string)  {
 const numId = parseInt (id)
 
-    return await profileRepo.softdelete(numId)
+    return await this.profileRepo.softDelete(numId)
+}
 }

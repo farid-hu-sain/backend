@@ -1,9 +1,17 @@
-import type { Order, Prisma} from "../generated/client"
-import { getPrisma } from "../prisma";
-import * as orderRepo from "../repository/order.repository"
+import type { Prisma, Order} from "../generated/client"
+import type { IOrderRepository } from "../repository/order.repository"
+import prisma from "../prisma";
 
-const prisma = getPrisma()
-
+interface FindAllParams {
+  page: number
+  limit: number
+  search?: {
+    userId?: number,
+    
+  }
+  sortBy?: string
+  sortOrder?: "asc" | "desc"
+}
 
 export interface CreateOrder {
   orderItem: OrderItemInput[]
@@ -15,24 +23,19 @@ export interface OrderItemInput {
   quantity: number
 }
 
-
-interface FindAllParams {
-  page: number
-  limit: number
-  search?: {
-    userId?: number,
-  }
-  sortBy?: string
-  sortOrder?: "asc" | "desc"
-}
-
-interface OrderListRespone{
+export interface OrderListRespone{
     order:Order[], 
     total: number, 
     totalPages: number, 
     currentPage: number 
 }
-
+export interface IOrderService {
+  getAll(params: FindAllParams) : Promise <OrderListRespone>
+  getOrderById (id: string): Promise<Order | null>;
+  createOrder(data: {userId: number, total: number, orderItems: number}): Promise<Order> 
+  updateOrder(id: string, data: Partial<Order>) : Promise <Order>
+  deleteOrder(id: string) : Promise<Order>
+}
 
 export const checkoutOrder = async (data: CreateOrder, userId: number) => {
   return prisma.$transaction(async (tx) => {
@@ -106,7 +109,12 @@ export const checkoutOrder = async (data: CreateOrder, userId: number) => {
 
 
 
-export const getAllOrder = async (params: FindAllParams) : Promise<OrderListRespone> => {
+
+
+export class OrderService implements IOrderService { 
+    constructor (private orderRepo: IOrderRepository) {}
+
+       async getAll (params: FindAllParams) : Promise<OrderListRespone>  {
     const { page, limit, search, sortBy, sortOrder} = params
 
     const skip = (page - 1 ) * limit
@@ -115,14 +123,13 @@ export const getAllOrder = async (params: FindAllParams) : Promise<OrderListResp
       deletedAt : null
     }
 
-    if (search?.userId) {whereClause.userId = { equals: Number(search.userId) }}
-   
+    if (search?.userId){whereClause.userId =  search.userId}
 
     const sortCriteria :  Prisma.OrderOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
 
-    const order = await orderRepo.list(skip, limit, whereClause, sortCriteria)
+    const order = await this.orderRepo.list(skip, limit, whereClause, sortCriteria)
     
-    const total = await orderRepo.countAll(whereClause)
+    const total = await this.orderRepo.countAll(whereClause)
 
 
     return { 
@@ -133,11 +140,11 @@ export const getAllOrder = async (params: FindAllParams) : Promise<OrderListResp
 }
 
 
-export const getOrderById = async (id: string) : Promise<Order>=> {  
+  async getOrderById (id: string): Promise<Order | null>{  
 const numId = parseInt (id)
 
 
-const order = await orderRepo.findById(numId)
+const order = await this.orderRepo.findById(numId)
     if (!order) {
      throw new Error ('Order tidak ditemukan')
     }
@@ -146,29 +153,24 @@ return order
 }
 
 
-export const createOrder = async (data: {
-  userId: number, 
-  total: number, 
-  orderItems: {
-    productId: number,
-    quantity: number,
-    priceAtTime: number
-  }[]
-}) : Promise<Order> => {
-  return await orderRepo.create(data as any)  
+    async createOrder (data: {userId: number, total: number, }) : Promise<Order>  {
+      return await this.orderRepo.create({
+        ...data,
+        user: {connect: {id: data.userId}} })
 }
 
 
-export const updateOrder = async (id: string, data : Partial<Order>) : Promise<Order> => {
-  await getOrderById(id)
+    async updateOrder  (id: string, data : Partial<Order>) : Promise<Order>  {
+  await this.getOrderById(id)
 
   const numId = parseInt(id)
 
-  return await orderRepo.update(numId, data)
+  return await this.orderRepo.update(numId, data)
 }
 
-export const deleteOrder = async (id: string) => {
+    async deleteOrder  (id: string)  {
 const numId = parseInt (id)
 
-    return await orderRepo.softdelete(numId)
+    return await this.orderRepo.softDelete(numId)
+}
 }

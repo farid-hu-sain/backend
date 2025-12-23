@@ -1,5 +1,5 @@
-import type { Prisma, Product} from "../generated/client"
-import * as productRepo from "../repository/product.repository"
+import type { Category, Prisma, Product} from "../generated/client"
+import type { IProductRepository } from "../repository/product.repository"
 
 interface FindAllParams {
   page: number
@@ -13,15 +13,24 @@ interface FindAllParams {
   sortOrder?: "asc" | "desc"
 }
 
-interface ProductListRespone{
+export interface ProductListRespone{
     product:Product[], 
     total: number, 
     totalPages: number, 
     currentPage: number 
 }
+export interface IProductService {
+  getAll(params: FindAllParams) : Promise <ProductListRespone>
+  getProductById (id: string) : Promise<Category | null & Product | null>;
+  createProduct(data: {name: string, descrption?: string, price: number, stock: number, image: string, cateoryId?: number }): Promise<Product> 
+  updateProduct(id: string, data: Partial<Product>) : Promise <Product>
+  deleteProduct(id: string) : Promise<Product>
+}
 
+export class ProductService implements IProductService { 
+    constructor (private productRepo: IProductRepository) {}
 
-export const getAllProduct = async (params: FindAllParams) : Promise<ProductListRespone> => {
+       async getAll (params: FindAllParams) : Promise<ProductListRespone>  {
     const { page, limit, search, sortBy, sortOrder} = params
 
     const skip = (page - 1 ) * limit
@@ -36,9 +45,9 @@ export const getAllProduct = async (params: FindAllParams) : Promise<ProductList
 
     const sortCriteria :  Prisma.ProductOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
 
-    const product = await productRepo.list(skip, limit, whereClause, sortCriteria)
+    const product = await this.productRepo.list(skip, limit, whereClause, sortCriteria)
     
-    const total = await productRepo.countAll(whereClause)
+    const total = await this.productRepo.countAll(whereClause)
 
 
     return { 
@@ -49,11 +58,11 @@ export const getAllProduct = async (params: FindAllParams) : Promise<ProductList
 }
 
 
-export const getProductById = async (id: string) : Promise<Product>=> {  
+  async getProductById (id: string) : Promise<Category | null & Product | null> {  
 const numId = parseInt (id)
 
 
-const product = await productRepo.findById(numId)
+const product = await this.productRepo.findById(numId)
     if (!product) {
      throw new Error ('Product tidak ditemukan')
     }
@@ -62,21 +71,22 @@ return product
 }
 
 
-export const createProduct = async (data: {name: string, description: string, price: number, stock: number, image: string}) : Promise<Product> => {
-      return await productRepo.create(data)
+    async createProduct (data: {name: string, description: string, price: number, stock: number, image: string}) : Promise<Product>  {
+      return await this.productRepo.create(data)
 }
 
 
-export const updateProduct = async (id: string, data : Partial<Product>) : Promise<Product> => {
-  await getProductById(id)
+    async updateProduct  (id: string, data : Partial<Product>) : Promise<Product>  {
+  await this.getProductById(id)
 
   const numId = parseInt(id)
 
-  return await productRepo.update(numId, data)
+  return await this.productRepo.update(numId, data)
 }
 
-export const deleteProduct = async (id: string) => {
+    async deleteProduct  (id: string)  {
 const numId = parseInt (id)
 
-    return await productRepo.softdelete(numId)
+    return await this.productRepo.softDelete(numId)
+}
 }

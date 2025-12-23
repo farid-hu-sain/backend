@@ -1,16 +1,29 @@
 import type { Request, Response } from "express"
 import { successResponse } from "../utils/response"
-import { createProduct, deleteProduct, getAllProduct, getProductById, updateProduct } from "../services/product.service"
+import type { IProductService } from "../services/product.service"
 
 
-export const getAllProductHandler =  async (req: Request, res: Response) => {
+export interface IProductController {
+  getAllProductHandler(req: Request, res: Response) : Promise<void>
+  getProductByIdHandler(req: Request, res: Response) : Promise<void>
+  createProductHandler(req: Request, res: Response) : Promise<void>
+  updateProductHandler(req: Request, res: Response) : Promise<void>
+  deleteProductHandler (req: Request, res: Response) : Promise<void>
+
+}
+
+export class ProductController implements IProductController {
+  constructor (private productService : IProductService) {}
+
+
+async getAllProductHandler  (req: Request, res: Response)  {
     const page = Number(req.query.page) || 1
     const limit = Number(req.query.limit) || 10
     const search = req.query.search as any
     const sortBy = req.query.sortBy as string
     const sortOrder = (req.query.sortOrder as 'asc' | 'desc' ) || 'desc'
 
-    const result = await getAllProduct({
+    const result = await this.productService.getAll({
       page,
       limit,
       search,
@@ -33,13 +46,12 @@ export const getAllProductHandler =  async (req: Request, res: Response) => {
     )
     
 }
-
-export const getProductByIdHandler = async (req: Request, res: Response) => {
+async  getProductByIdHandler (req: Request, res: Response)  {
     if (!req.params.id) {
        throw new Error('tidak ada param')
     }
 
-    const product = await getProductById(req.params.id)
+    const product = await this.productService.getProductById(req.params.id)
     
 
     successResponse(
@@ -49,7 +61,7 @@ export const getProductByIdHandler = async (req: Request, res: Response) => {
    )
 }
 
-export const createProductHandler = async (req: Request, res: Response ) => {
+async createProductHandler (req: Request, res: Response )  {
   const file = req.file
   if (!file)throw new Error ('Image is required')
   const imageUrl = `/public/upload${file.filename}`
@@ -63,7 +75,7 @@ export const createProductHandler = async (req: Request, res: Response ) => {
       image: imageUrl
     }
 
-    const users = await createProduct(data)
+    const users = await this.productService.createProduct(data)
 
   successResponse(
     res,
@@ -75,8 +87,8 @@ export const createProductHandler = async (req: Request, res: Response ) => {
 
 }
 
-export const updateProductHandler = async (req: Request, res: Response) => {
-  const product = updateProduct(req.params.id!, req.body)
+async updateProductHandler (req: Request, res: Response)  {
+  const product = await this.productService.updateProduct(req.params.id!, req.body)
 
   successResponse(
     res,
@@ -85,12 +97,14 @@ export const updateProductHandler = async (req: Request, res: Response) => {
   );
 }
 
-export const removeProductHandler =  (req: Request, res: Response) => {
-  const deleted = deleteProduct(req.params.id!)
+async deleteProductHandler  (req: Request, res: Response) {
+  const deleted = await this.productService.deleteProduct(req.params.id!)
 
   res.json({
     success: true,
     message: "Product berhasil dihapus",
     data: deleted
   });
+}
+
 }

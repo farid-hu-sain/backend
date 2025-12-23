@@ -1,18 +1,29 @@
-import type { Request, Response } from "express";
-
-import { errorResponse, successResponse } from "../utils/response";
-import { createCategory, deleteCategory, getAllCategories, getCategoryById, searchCategory } from "../services/category.service";
-
+import type { Request, Response } from "express"
+import { successResponse } from "../utils/response"
+import type { ICategoryService } from "../services/category.service"
 
 
-export const getAllCategoryHandler =  async (req: Request, res: Response) => {
+export interface ICategoryController {
+  getAllCategoryHandler(req: Request, res: Response) : Promise<void>
+  getCategoryByIdHandler(req: Request, res: Response) : Promise<void>
+  createCategoryHandler(req: Request, res: Response) : Promise<void>
+  updateCategoryHandler(req: Request, res: Response) : Promise<void>
+  deleteCategoryHandler (req: Request, res: Response) : Promise<void>
+
+}
+
+export class CategoryController implements ICategoryController {
+  constructor (private categoryService : ICategoryService) {}
+
+
+async getAllCategoryHandler  (req: Request, res: Response)  {
     const page = Number(req.query.page) || 1
     const limit = Number(req.query.limit) || 10
     const search = req.query.search as any
     const sortBy = req.query.sortBy as string
     const sortOrder = (req.query.sortOrder as 'asc' | 'desc' ) || 'desc'
 
-    const result = await getAllCategories({
+    const result = await this.categoryService.getAll({
       page,
       limit,
       search,
@@ -29,66 +40,64 @@ export const getAllCategoryHandler =  async (req: Request, res: Response) => {
 
     successResponse(
         res,
-        'Kategori berhasil ditambahkan',
+        'Category berhasil ditambahkan',
         result.category,
         pagination
     )
     
 }
-
-
-export const getCategoryByIdHandler = (req: Request, res: Response) => {
-
-    if(!req.params.id) {
-        return errorResponse(
-            res,
-            "parameternya tidak ada"
-        )
+async  getCategoryByIdHandler (req: Request, res: Response)  {
+    if (!req.params.id) {
+       throw new Error('tidak ada param')
     }
-    const category = getCategoryById(req.params.id)
+
+    const category = await this.categoryService.getCategoryById(req.params.id)
+    
 
     successResponse(
-        res,
-        "kategori telah diambil",
-        category
-    )
+      res,
+      "category sudah diambil",
+      category
+   )
 }
 
+async createCategoryHandler (req: Request, res: Response )  {
 
-export const searchCategoryHandler = async (req: Request, res: Response) => {
-  const { name,  } = req.query;
+    const { name} = req.body
+    const data = {
+      name: name.toString() 
+    }
 
-  const result = await searchCategory( name?.toString())
+    const categorys = await this.categoryService.createCategory(data)
+
+  successResponse(
+    res,
+    "category berhasil ditambakan",
+    categorys,
+    null,
+    201
+  )
+
+}
+
+async updateCategoryHandler (req: Request, res: Response)  {
+  const category = await this.categoryService.updateCategory(req.params.id!, req.body)
+
+  successResponse(
+    res,
+    "category berhasil di update",
+    category
+  );
+}
+
+async deleteCategoryHandler  (req: Request, res: Response) {
+  const deleted = await this.categoryService.deleteCategory(req.params.id!)
 
   res.json({
     success: true,
-    filtered_result: result
+    message: "Category berhasil dihapus",
+    data: deleted
   });
 }
 
-
-export const createCategoryHandler = async (req: Request, res: Response) => {
-    const { name} = req.body;
-    
-    const category = await createCategory(name);
-    
-    successResponse(
-        res,
-        "Berhasil",
-        category, 
-        null, 
-        201);
-};
-
-
-
-
-export const removeCategoryHandler =  (req: Request, res: Response) => {
-    const deleted = deleteCategory(req.params.id!)
-
-    res.json({
-    success: true,
-    message: "Kategori berhasil dihapus",
-    data: deleted
-  });
 }

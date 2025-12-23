@@ -1,66 +1,80 @@
+import type {  Prisma, PrismaClient, User } from "../generated/client";
 
-import { Prisma } from "../generated/client"
-import { getPrisma } from "../prisma"
-
-const prisma = getPrisma()
-
-export const list = async ( 
-    skip : number, 
-    take: number, 
-    where: Prisma.UserWhereInput,
-    orderBy: Prisma.UserOrderByWithRelationInput
-) =>{
-    return await prisma.user.findMany ({
-        skip, 
-        take,
-        where,
-        orderBy,
-        include: {
-            orders: true,
-            profile: true
-        }
-    })
+export interface IUserRepository {
+    list(
+        skip: number,
+        take: number,
+        where: Prisma.UserWhereInput,
+        orderBy: Prisma.UserOrderByWithRelationInput
+    ): Promise<User[]>;
+    countAll(where: Prisma.UserWhereInput): Promise<number>;
+    findById(id: number): Promise<User | null>;
+    create(data: Prisma.UserCreateInput): Promise<User>;
+    update(id: number, data: Prisma.UserUpdateInput): Promise<User>;
+    softDelete(id: number): Promise<User>
 }
 
-export async function countAll( where : Prisma.UserWhereInput) {
-        return await prisma.user.count({ where } )
+export class UserRepository implements IUserRepository {
+    constructor(private prisma: PrismaClient) { }
+
+    async list(
+        skip: number,
+        take: number,
+        where: Prisma.UserWhereInput,
+        orderBy: Prisma.UserOrderByWithRelationInput
+    ): Promise<User[]> {
+        return await this.prisma.user.findMany({
+            skip,
+            take,
+            where,
+            orderBy,
+            include: { 
+                orders: true,
+                profile: true
+             }
+        })
+    }
+
+    async countAll(where: Prisma.UserWhereInput): Promise<number> {
+        return await this.prisma.user.count({ where })
+    }
+
+    async findById(id: number): Promise<User | null> {
+        return await this.prisma.user.findUnique({
+            where: {
+                id,
+                deletedAt: null,
+            },
+            include: {
+                profile: true,
+                orders: true
+            }
+        })
+    }
+
+    async create(data: Prisma.UserCreateInput): Promise<User> {
+        return await this.prisma.user.create({ data })
+    }
+
+    async update(id: number, data: Prisma.UserUpdateInput): Promise<User> {
+        return await this.prisma.user.update({
+            where: {
+                id,
+                deletedAt: null,
+            },
+            data
+        })
+    }
+
+    async softDelete(id: number): Promise<User> {
+        return await this.prisma.user.update({
+            where: {
+                id,
+                deletedAt: null,
+            },
+            data: {
+                deletedAt: new Date()
+            }
+        })
+    }
 }
-
-export async function findById( id: number) {
-    return await prisma.user.findUnique({ 
-        where: {
-            id,
-            deletedAt: null
-        },
-       include: {
-            orders: true,
-            profile: true
-        }
-    })
-}
-
-export async function create(data: Prisma.UserCreateInput ) {
-    return await prisma.user.create ({data})
-}
-
-export async function update( id: number, data: Prisma.UserUpdateInput) {
-    return await prisma.user.update ({
-        where: {id},
-        data
-    })
-}
-
-export async function softdelete(id: number) {
-    return await prisma.user.update({
-        where : {id},
-        data : {
-            deletedAt: new Date()
-        }
-    })
-}
-
-
-
-
-
-

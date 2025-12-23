@@ -1,24 +1,27 @@
 import { Router } from "express"
-import {  checkoutHandler, createOrderHandler, deleteOrderHandler, getAllOrderHandler, getOrderByIdHandler, } from "../controllers/orders.controller";
-// import { validate } from "../utils/validator";
-// import { getOrderByIdValidation, createOrderValidation } from "../middlewares/order.validation";
-import { authenticate } from "../middlewares/auth.middleware";
+import { OrderController } from "../controllers/order.controller";
+import { validate } from "../utils/validator";
+import { createOrderValidation, getOrderByIdValidation } from "../middlewares/order.validation";
+import { OrderRepository } from "../repository/order.repository";
+import { OrderService } from "../services/order.service";
+import prismaIntance from "../prisma";
+
+const repo = new OrderRepository(prismaIntance)
+const service = new OrderService(repo)
+const controller = new OrderController(service)
+
 
 const router = Router()
 
+router.get('/', controller.getAllOrderHandler)
 
+router.get('/:id',validate(getOrderByIdValidation), controller.getOrderByIdHandler);
 
-router.post('/checkout', authenticate,checkoutHandler)
+router.post('/', validate(createOrderValidation), controller.createOrderHandler);
 
-router.get('/', getAllOrderHandler)
+router.post('/:id', controller.updateOrderHandler)
 
-
-router.get('/:id', getOrderByIdHandler);
-
-router.post('/',  createOrderHandler);
-
-router.delete('/:id', deleteOrderHandler);
-
-
+router.delete('/:id', controller.deleteOrderHandler );
 
 export default router
+

@@ -1,20 +1,26 @@
 import { Router } from "express"
-import { createCategoryHandler, getAllCategoryHandler, getCategoryByIdHandler, removeCategoryHandler, searchCategoryHandler } from "../controllers/category.controller";
+import { CategoryController } from "../controllers/category.controller";
 import { validate } from "../utils/validator";
 import { createCategoryValidation, getCategoryByIdValidation } from "../middlewares/category.validation";
+import { CategoryRepository } from "../repository/category.repository";
+import { CategoryService } from "../services/category.service";
+import prismaIntance from "../prisma";
+
+const repo = new CategoryRepository(prismaIntance)
+const service = new CategoryService(repo)
+const controller = new CategoryController(service)
+
 
 const router = Router()
 
-router.get('/', getAllCategoryHandler)
+router.get('/', controller.getAllCategoryHandler)
 
-router.get('/:id',validate(getCategoryByIdValidation), getCategoryByIdHandler);
+router.get('/:id',validate(getCategoryByIdValidation), controller.getCategoryByIdHandler);
 
+router.post('/', validate(createCategoryValidation), controller.createCategoryHandler);
 
-router.get('/search', searchCategoryHandler);
+router.post('/:id', controller.updateCategoryHandler)
 
-
-router.post('/', validate(createCategoryValidation), createCategoryHandler);
-
-router.delete('/:id', removeCategoryHandler);
+router.delete('/:id', controller.deleteCategoryHandler );
 
 export default router

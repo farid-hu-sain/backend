@@ -1,5 +1,5 @@
 import type { Prisma, OrderItems} from "../generated/client"
-import * as orderItemsRepo from "../repository/orderItems.repository"
+import type { IOrderItemsRepository } from "../repository/orderItems.repository"
 
 interface FindAllParams {
   page: number
@@ -12,15 +12,24 @@ interface FindAllParams {
   sortOrder?: "asc" | "desc"
 }
 
-interface OrderItemsListRespone{
+export interface OrderItemsListRespone{
     orderItems:OrderItems[], 
     total: number, 
     totalPages: number, 
     currentPage: number 
 }
+export interface IOrderItemsService {
+  getAll(params: FindAllParams) : Promise <OrderItemsListRespone>
+  getOrderItemsById (id: string): Promise<OrderItems | null>;
+  createOrderItems(data: {orderId: number, productId: number, quantity: number, priceAtTime: number}): Promise<OrderItems> 
+  updateOrderItems(id: string, data: Partial<OrderItems>) : Promise <OrderItems>
+  deleteOrderItems(id: string) : Promise<OrderItems>
+}
 
+export class OrderItemsService implements IOrderItemsService { 
+    constructor (private orderItemsRepo: IOrderItemsRepository) {}
 
-export const getAllOrderItems = async (params: FindAllParams) : Promise<OrderItemsListRespone> => {
+       async getAll (params: FindAllParams) : Promise<OrderItemsListRespone>  {
     const { page, limit, search, sortBy, sortOrder} = params
 
     const skip = (page - 1 ) * limit
@@ -29,14 +38,14 @@ export const getAllOrderItems = async (params: FindAllParams) : Promise<OrderIte
       deletedAt : null
     }
 
-    if (search?.orderId) {whereClause.orderId = { equals: Number(search.orderId) }}
-    if (search?.productId) {whereClause.productId = { equals: Number(search.productId) }}
+    if (search?.orderId){whereClause.orderId = search.orderId}
+    if (search?.productId){whereClause.productId = search.productId}
 
     const sortCriteria :  Prisma.OrderItemsOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
 
-    const orderItems = await orderItemsRepo.list(skip, limit, whereClause, sortCriteria)
+    const orderItems = await this.orderItemsRepo.list(skip, limit, whereClause, sortCriteria)
     
-    const total = await orderItemsRepo.countAll(whereClause)
+    const total = await this.orderItemsRepo.countAll(whereClause)
 
 
     return { 
@@ -47,11 +56,11 @@ export const getAllOrderItems = async (params: FindAllParams) : Promise<OrderIte
 }
 
 
-export const getOrderItemsById = async (id: string) : Promise<OrderItems>=> {  
+  async getOrderItemsById (id: string): Promise<OrderItems | null>{  
 const numId = parseInt (id)
 
 
-const orderItems = await orderItemsRepo.findById(numId)
+const orderItems = await this.orderItemsRepo.findById(numId)
     if (!orderItems) {
      throw new Error ('OrderItems tidak ditemukan')
     }
@@ -60,21 +69,26 @@ return orderItems
 }
 
 
-export const createOrderItems = async (data: Prisma.OrderItemsCreateInput) : Promise<OrderItems> => {
-  return await orderItemsRepo.create(data);
+    async createOrderItems (data: {orderId: number, productId: number, quantity: number, priceAtTime: number}) : Promise<OrderItems>  {
+      return await this.orderItemsRepo.create({
+        ...data,
+        order : {connect: { id: data.orderId}},
+        product: { connect: {id: data.productId}}
+      })
 }
 
 
-export const updateOrderItems = async (id: string, data : Partial<OrderItems>) : Promise<OrderItems> => {
-  await getOrderItemsById(id)
+    async updateOrderItems  (id: string, data : Partial<OrderItems>) : Promise<OrderItems>  {
+  await this.getOrderItemsById(id)
 
   const numId = parseInt(id)
 
-  return await orderItemsRepo.update(numId, data)
+  return await this.orderItemsRepo.update(numId, data)
 }
 
-export const deleteOrderItems = async (id: string) => {
+    async deleteOrderItems  (id: string)  {
 const numId = parseInt (id)
 
-    return await orderItemsRepo.softdelete(numId)
+    return await this.orderItemsRepo.softDelete(numId)
+}
 }

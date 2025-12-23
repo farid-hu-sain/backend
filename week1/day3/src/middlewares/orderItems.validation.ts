@@ -1,6 +1,6 @@
 import { body, param } from "express-validator";
 
-export const createOrderItemValidation = [
+export const createOrderItemsValidation = [
   body('orderid')
     .isNumeric().withMessage('Order ID harus angka')
     .custom(value => value > 0).withMessage('Order ID harus lebih dari 0')
@@ -19,7 +19,7 @@ export const createOrderItemValidation = [
 
 ];
 
-export const getOrderItemByIdValidation = [
+export const getOrderItemsByIdValidation = [
   param('id')
     .isNumeric().withMessage('ID harus angka')
     .custom(value => value > 0).withMessage('ID harus lebih dari 0')

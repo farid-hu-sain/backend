@@ -1,26 +1,35 @@
 import type { Prisma, User} from "../generated/client"
-import * as userRepo from "../repository/user.repository"
+import type { IUserRepository } from "../repository/user.repository"
 
 interface FindAllParams {
   page: number
   limit: number
   search?: {
     username?: string,
-    emai?: string
+    email?: string,
   }
   sortBy?: string
   sortOrder?: "asc" | "desc"
 }
 
-interface UserListRespone{
+export interface UserListRespone{
     user:User[], 
     total: number, 
     totalPages: number, 
     currentPage: number 
 }
+export interface IUserService {
+  getAll(params: FindAllParams) : Promise <UserListRespone>
+  getUserById (id: string): Promise<User | null>;
+  createUser(data: {username: string, email: string, password_hash: string, role: string }): Promise<User> 
+  updateUser(id: string, data: Partial<User>) : Promise <User>
+  deleteUser(id: string) : Promise<User>
+}
 
+export class UserService implements IUserService { 
+    constructor (private userRepo: IUserRepository) {}
 
-export const getAllUser = async (params: FindAllParams) : Promise<UserListRespone> => {
+       async getAll (params: FindAllParams) : Promise<UserListRespone>  {
     const { page, limit, search, sortBy, sortOrder} = params
 
     const skip = (page - 1 ) * limit
@@ -30,13 +39,13 @@ export const getAllUser = async (params: FindAllParams) : Promise<UserListRespon
     }
 
     if (search?.username){whereClause.username = { contains: search.username, mode: "insensitive"}}
-    if (search?.emai){whereClause.email = { contains: search.emai, mode: "insensitive"}}
+    if (search?.email){whereClause.email = { contains: search.email, mode: "insensitive"}}
 
     const sortCriteria :  Prisma.UserOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
 
-    const user = await userRepo.list(skip, limit, whereClause, sortCriteria)
+    const user = await this.userRepo.list(skip, limit, whereClause, sortCriteria)
     
-    const total = await userRepo.countAll(whereClause)
+    const total = await this.userRepo.countAll(whereClause)
 
 
     return { 
@@ -47,34 +56,35 @@ export const getAllUser = async (params: FindAllParams) : Promise<UserListRespon
 }
 
 
-export const getUserById = async (id: string) : Promise<User>=> {  
+  async getUserById (id: string): Promise<User | null>{  
 const numId = parseInt (id)
 
 
-const user = await userRepo.findById(numId)
+const user = await this.userRepo.findById(numId)
     if (!user) {
-     throw new Error ('user tidak ditemukan')
+     throw new Error ('User tidak ditemukan')
     }
 
 return user
 }
 
 
-export const createUser = async (data: {username: string,email:string, password_hash: string, role: string}) : Promise<User> => {
-      return await userRepo.create(data)
+    async createUser (data: {username: string, email: string, password_hash: string, role: string}) : Promise<User>  {
+      return await this.userRepo.create(data)
 }
 
 
-export const updateUser = async (id: string, data : Partial<User>) : Promise<User> => {
-  await getUserById(id)
+    async updateUser  (id: string, data : Partial<User>) : Promise<User>  {
+  await this.getUserById(id)
 
   const numId = parseInt(id)
 
-  return await userRepo.update(numId, data)
+  return await this.userRepo.update(numId, data)
 }
 
-export const deleteUser = async (id: string) => {
+    async deleteUser  (id: string)  {
 const numId = parseInt (id)
 
-    return await userRepo.softdelete(numId)
+    return await this.userRepo.softDelete(numId)
+}
 }

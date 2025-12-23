@@ -1,26 +1,35 @@
 import type { Prisma, Category} from "../generated/client"
-import * as categoryRepo from "../repository/category.repository"
+import type { ICategoryRepository } from "../repository/category.repository"
 
 interface FindAllParams {
   page: number
   limit: number
   search?: {
-    name?: string
+    name?: string,
   }
   sortBy?: string
-  sortCategory?: "asc" | "desc"
+  sortOrder?: "asc" | "desc"
 }
 
-interface CategoryListRespone{
-    categoryItems:Category[], 
+export interface CategoryListRespone{
+    category:Category[], 
     total: number, 
     totalPages: number, 
     currentPage: number 
 }
+export interface ICategoryService {
+  getAll(params: FindAllParams) : Promise <CategoryListRespone>
+  getCategoryById (id: string): Promise<Category | null>;
+  createCategory(data: {name: string }): Promise<Category> 
+  updateCategory(id: string, data: Partial<Category>) : Promise <Category>
+  deleteCategory(id: string) : Promise<Category>
+}
 
+export class CategoryService implements ICategoryService { 
+    constructor (private categoryRepo: ICategoryRepository) {}
 
-export const getAllCategory = async (params: FindAllParams) : Promise<CategoryListRespone> => {
-    const { page, limit, search, sortBy, sortCategory} = params
+       async getAll (params: FindAllParams) : Promise<CategoryListRespone>  {
+    const { page, limit, search, sortBy, sortOrder} = params
 
     const skip = (page - 1 ) * limit
     
@@ -29,51 +38,51 @@ export const getAllCategory = async (params: FindAllParams) : Promise<CategoryLi
     }
 
     if (search?.name){whereClause.name = { contains: search.name, mode: "insensitive"}}
-   
 
-    const sortCriteria :  Prisma.CategoryOrderByWithRelationInput = sortBy ? { [sortBy] : sortCategory || "desc" } : {createdAt: "desc"}
+    const sortCriteria :  Prisma.CategoryOrderByWithRelationInput = sortBy ? { [sortBy] : sortOrder || "desc" } : {createdAt: "desc"}
 
-    const categoryItems = await categoryRepo.list(skip, limit, whereClause, sortCriteria)
+    const category = await this.categoryRepo.list(skip, limit, whereClause, sortCriteria)
     
-    const total = await categoryRepo.countAll(whereClause)
+    const total = await this.categoryRepo.countAll(whereClause)
 
 
     return { 
-      categoryItems,
+      category,
       total, 
       totalPages: Math.ceil( total/limit), 
       currentPage: page }
 }
 
 
-export const getCategoryById = async (id: string) : Promise<Category>=> {  
+  async getCategoryById (id: string): Promise<Category | null>{  
 const numId = parseInt (id)
 
 
-const categoryItems = await categoryRepo.findById(numId)
-    if (!categoryItems) {
+const category = await this.categoryRepo.findById(numId)
+    if (!category) {
      throw new Error ('Category tidak ditemukan')
     }
 
-return categoryItems
+return category
 }
 
 
-export const createCategory = async (data: Prisma.CategoryCreateInput) : Promise<Category> => {
-  return await categoryRepo.create(data);
+    async createCategory (data: {name: string}) : Promise<Category>  {
+      return await this.categoryRepo.create(data)
 }
 
 
-export const updateCategory = async (id: string, data : Partial<Category>) : Promise<Category> => {
-  await getCategoryById(id)
+    async updateCategory  (id: string, data : Partial<Category>) : Promise<Category>  {
+  await this.getCategoryById(id)
 
   const numId = parseInt(id)
 
-  return await categoryRepo.update(numId, data)
+  return await this.categoryRepo.update(numId, data)
 }
 
-export const deleteCategory = async (id: string) => {
+    async deleteCategory  (id: string)  {
 const numId = parseInt (id)
 
-    return await categoryRepo.softdelete(numId)
+    return await this.categoryRepo.softDelete(numId)
+}
 }

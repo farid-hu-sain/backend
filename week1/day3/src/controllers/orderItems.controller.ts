@@ -1,87 +1,106 @@
 import type { Request, Response } from "express"
 import { successResponse } from "../utils/response"
-import { createOrderItem, deleteOrderItem, getAllOrderItems, getOrderItemById, searchOrderItem, updateOrderItem} from "../services/orderItems.service"
+import type { IOrderItemsService } from "../services/orderItems.service"
 
 
-export const getAllOrderItemHandler =  async (_req: Request, res: Response) => {
-    const { OrderItem, total} = await getAllOrderItems()
+export interface IOrderItemsController {
+  getAllOrderItemsHandler(req: Request, res: Response) : Promise<void>
+  getOrderItemsByIdHandler(req: Request, res: Response) : Promise<void>
+  createOrderItemsHandler(req: Request, res: Response) : Promise<void>
+  updateOrderItemsHandler(req: Request, res: Response) : Promise<void>
+  deleteOrderItemsHandler (req: Request, res: Response) : Promise<void>
+
+}
+
+export class OrderItemsController implements IOrderItemsController {
+  constructor (private orderItemsService : IOrderItemsService) {}
+
+
+async getAllOrderItemsHandler  (req: Request, res: Response)  {
+    const page = Number(req.query.page) || 1
+    const limit = Number(req.query.limit) || 10
+    const search = req.query.search as any
+    const sortBy = req.query.sortBy as string
+    const sortOrder = (req.query.sortOrder as 'asc' | 'desc' ) || 'desc'
+
+    const result = await this.orderItemsService.getAll({
+      page,
+      limit,
+      search,
+      sortBy,
+      sortOrder
+    })
+
+    const pagination = {
+      page: result.currentPage,
+      limit,
+      total: result.total,
+      totalPages: result.totalPages
+    }
 
     successResponse(
         res,
-        'Order Item berhasil ditambahkan',
-        {
-                jumlah: total,
-                data: OrderItem
-        }
+        'OrderItems berhasil ditambahkan',
+        result.orderItems,
+        pagination
     )
     
 }
-
-export const getOrderItemByIdHandler = async (req: Request, res: Response) => {
+async  getOrderItemsByIdHandler (req: Request, res: Response)  {
     if (!req.params.id) {
        throw new Error('tidak ada param')
     }
 
-    const orderItem = await getOrderItemById(req.params.id)
+    const orderItems = await this.orderItemsService.getOrderItemsById(req.params.id)
     
 
     successResponse(
       res,
-      "Order Item sudah diambil",
-      orderItem
+      "orderItems sudah diambil",
+      orderItems
    )
 }
 
-export const searchOrderItemHandler = async (req: Request, res: Response) => {
-  const { id  } = req.query;
+async createOrderItemsHandler (req: Request, res: Response )  {
 
-  const result = await searchOrderItem(Number(id))
-
-  res.json({
-    success: true,
-    filtered_result: result
-  });
-}
-
-export const createOrderItemHandler = async (req: Request, res: Response ) => {
-const { id, orderId ,productId, quantity  } = req.body
+    const { quantity, priceAtTime, productId, OrderId} = req.body
     const data = {
-      id : Number(id),
-      orderId: Number(orderId),
-      productId : Number(productId), 
-      quantity : Number(quantity)
-
+      orderId: Number(OrderId),
+      productId: Number(productId),
+      quantity: Number(quantity), 
+      priceAtTime: Number(priceAtTime), 
     }
 
-    const orderItem = await createOrderItem(data)
+    const orderItemss = await this.orderItemsService.createOrderItems(data)
 
   successResponse(
     res,
-    "Order Item berhasil ditambakan",
-    orderItem,
+    "orderItems berhasil ditambakan",
+    orderItemss,
     null,
     201
   )
 
 }
 
-export const updateOrderItemHandler = async (req: Request, res: Response) => {
-  const orderItem = updateOrderItem(req.params.id!, req.body)
+async updateOrderItemsHandler (req: Request, res: Response)  {
+  const orderItems = await this.orderItemsService.updateOrderItems(req.params.id!, req.body)
 
   successResponse(
     res,
-    "Order Item berhasil di update",
-    orderItem
+    "orderItems berhasil di update",
+    orderItems
   );
 }
 
-
-export const deleteOrderItemHandler =  (req: Request, res: Response) => {
-  const deleted = deleteOrderItem(req.params.id!)
+async deleteOrderItemsHandler  (req: Request, res: Response) {
+  const deleted = await this.orderItemsService.deleteOrderItems(req.params.id!)
 
   res.json({
     success: true,
-    message: "Order Item berhasil dihapus",
+    message: "OrderItems berhasil dihapus",
     data: deleted
   });
+}
+
 }

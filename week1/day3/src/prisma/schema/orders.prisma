@@ -1,7 +1,7 @@
 model Order {
-    id     Int     @id @unique @default (autoincrement())
-    userId Int
-    total  Decimal @db.Decimal(10, 2)
+    id              Int             @id @default (autoincrement())
+    userId          Int     
+    total           Decimal         @db.Decimal(10, 2)
 
     user       User @relation(fields: [userId], references: [id])
     orderItems OrderItems[]

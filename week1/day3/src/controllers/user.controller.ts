@@ -1,16 +1,29 @@
 import type { Request, Response } from "express"
 import { successResponse } from "../utils/response"
-import { createUser, deleteUser, getAllUsers, getUserById, updateUser } from "../services/user.service"
+import type { IUserService } from "../services/user.service"
 
 
-export const getAllUsersHandler =  async ( req: Request, res: Response) => {
+export interface IUserController {
+  getAllUserHandler(req: Request, res: Response) : Promise<void>
+  getUserByIdHandler(req: Request, res: Response) : Promise<void>
+  createUserHandler(req: Request, res: Response) : Promise<void>
+  updateUserHandler(req: Request, res: Response) : Promise<void>
+  deleteUserHandler (req: Request, res: Response) : Promise<void>
+
+}
+
+export class UserController implements IUserController {
+  constructor (private userService : IUserService) {}
+
+
+async getAllUserHandler  (req: Request, res: Response)  {
     const page = Number(req.query.page) || 1
     const limit = Number(req.query.limit) || 10
     const search = req.query.search as any
     const sortBy = req.query.sortBy as string
-    const sortOrder = (req.query.sortOrder as 'asc' || 'desc') || 'desc'
+    const sortOrder = (req.query.sortOrder as 'asc' | 'desc' ) || 'desc'
 
-    const result = await getAllUsers({
+    const result = await this.userService.getAll({
       page,
       limit,
       search,
@@ -33,33 +46,32 @@ export const getAllUsersHandler =  async ( req: Request, res: Response) => {
     )
     
 }
-
-export const getUserByIdHandler = async (req: Request, res: Response) => {
+async  getUserByIdHandler (req: Request, res: Response)  {
     if (!req.params.id) {
        throw new Error('tidak ada param')
     }
 
-    const product = await getUserById(req.params.id)
+    const user = await this.userService.getUserById(req.params.id)
     
 
     successResponse(
       res,
       "user sudah diambil",
-      product
+      user
    )
 }
 
+async createUserHandler (req: Request, res: Response )  {
 
-
-export const createUserHandler = async (req: Request, res: Response ) => {
-const { username, email, password_hash   } = req.body
+    const { username, email, password_hash, role} = req.body
     const data = {
-      username : username.toString(),
-      email : email.toString(), 
-      password_hash : password_hash.toString()
+      username: username.toString(), 
+      email: email.toString(), 
+      password_hash: password_hash.toString(), 
+      role: role.toString
     }
 
-    const users = await createUser(data)
+    const users = await this.userService.createUser(data)
 
   successResponse(
     res,
@@ -71,22 +83,24 @@ const { username, email, password_hash   } = req.body
 
 }
 
-export const updateUserHandler = async (req: Request, res: Response) => {
-  const product = updateUser(req.params.id!, req.body)
+async updateUserHandler (req: Request, res: Response)  {
+  const user = await this.userService.updateUser(req.params.id!, req.body)
 
   successResponse(
     res,
     "user berhasil di update",
-    product
+    user
   );
 }
 
-export const removeUserHandler =  (req: Request, res: Response) => {
-  const deleted = deleteUser(req.params.id!)
+async deleteUserHandler  (req: Request, res: Response) {
+  const deleted = await this.userService.deleteUser(req.params.id!)
 
   res.json({
     success: true,
     message: "User berhasil dihapus",
     data: deleted
   });
+}
+
 }

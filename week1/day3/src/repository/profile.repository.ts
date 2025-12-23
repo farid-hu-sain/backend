@@ -1,62 +1,80 @@
-import { Prisma } from "../generated/client"
-import { getPrisma } from "../prisma"
+import type {  Prisma, PrismaClient, Profile } from "../generated/client";
 
-const prisma = getPrisma()
-
-export const list = async ( 
-    skip : number, 
-    take: number, 
-    where: Prisma.ProfileWhereInput,
-    orderBy: Prisma.ProfileOrderByWithRelationInput
-) =>{
-    return await prisma.profile.findMany ({
-        skip, 
-        take,
-        where,
-        orderBy,
-        include: {
-            user: true}
-    })
+export interface IProfileRepository {
+    list(
+        skip: number,
+        take: number,
+        where: Prisma.ProfileWhereInput,
+        orderBy: Prisma.ProfileOrderByWithRelationInput
+    ): Promise<Profile[]>;
+    countAll(where: Prisma.ProfileWhereInput): Promise<number>;
+    findById(id: number): Promise<Profile | null>;
+    create(data: Prisma.ProfileCreateInput): Promise<Profile>;
+    update(id: number, data: Prisma.ProfileUpdateInput): Promise<Profile>;
+    softDelete(id: number): Promise<Profile>
 }
 
-export async function countAll( where : Prisma.ProfileWhereInput) {
-        return await prisma.profile.count({ where } )
+export class ProfileRepository implements IProfileRepository {
+    constructor(private prisma: PrismaClient) { }
+
+    async list(
+        skip: number,
+        take: number,
+        where: Prisma.ProfileWhereInput,
+        orderBy: Prisma.ProfileOrderByWithRelationInput
+    ): Promise<Profile[]> {
+        return await this.prisma.profile.findMany({
+            skip,
+            take,
+            where,
+            orderBy,
+            include: { 
+                user: true,
+             }
+        })
+    }
+
+    async countAll(where: Prisma.ProfileWhereInput): Promise<number> {
+        return await this.prisma.profile.count({ where })
+    }
+
+    async findById(id: number): Promise<Profile | null> {
+        return await this.prisma.profile.findUnique({
+            where: {
+                id,
+                deletedAt: null,
+            },
+            include: {
+                user: true,
+        
+            }
+        })
+    }
+
+    async create(data: Prisma.ProfileCreateInput): Promise<Profile> {
+        return await this.prisma.profile.create({ data })
+    }
+
+    async update(id: number, data: Prisma.ProfileUpdateInput): Promise<Profile> {
+        return await this.prisma.profile.update({
+            where: {
+                id,
+                deletedAt: null,
+            },
+            data
+        })
+    }
+
+    async softDelete(id: number): Promise<Profile> {
+        return await this.prisma.profile.update({
+            where: {
+                id,
+                deletedAt: null,
+            },
+            data: {
+                deletedAt: new Date()
+            }
+        })
+    }
 }
-
-export async function findById( id: number) {
-    return await prisma.profile.findUnique({ 
-        where: {
-            id,
-            deletedAt: null
-        },
-        include: {
-            user: true
-        }
-    })
-}
-
-export async function create(data: Prisma.ProfileCreateInput ) {
-    return await prisma.profile.create ({data})
-}
-
-export async function update( id: number, data: Prisma.ProfileUpdateInput) {
-    return await prisma.profile.update ({
-        where: {id},
-        data
-    })
-}
-
-export async function softdelete(id: number) {
-    return await prisma.profile.update({
-        where : {id},
-        data : {
-            deletedAt: new Date()
-        }
-    })
-}
-
-
-
-
-
 
