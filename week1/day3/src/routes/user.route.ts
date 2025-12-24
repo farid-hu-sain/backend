@@ -14,6 +14,7 @@ const controller = new UserController(service)
 const router = Router()
 
 router.get('/', controller.getAllUserHandler)
+router.get('/stats', controller.getstats)
 
 router.get('/:id',validate(getUserByIdValidation), controller.getUserByIdHandler);
 

@@ -24,6 +24,7 @@ export interface IUserService {
   createUser(data: {username: string, email: string, password_hash: string, role: string }): Promise<User> 
   updateUser(id: string, data: Partial<User>) : Promise <User>
   deleteUser(id: string) : Promise<User>
+  exec(): Promise<{ overview: any, byCategory: any}>
 }
 
 export class UserService implements IUserService { 
@@ -87,4 +88,14 @@ const numId = parseInt (id)
 
     return await this.userRepo.softDelete(numId)
 }
+
+    async exec() {
+    const stats = await this.userRepo.getStats()
+    const CategoryStats = await this.userRepo.getByCategoryStats()
+
+    return {
+      overview: stats,
+      byCategory: CategoryStats
+    }
+  }
 }

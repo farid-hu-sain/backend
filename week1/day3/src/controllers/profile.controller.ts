@@ -13,7 +13,14 @@ export interface IProfileController {
 }
 
 export class ProfileController implements IProfileController {
-  constructor (private profileService : IProfileService) {}
+  constructor (private profileService : IProfileService) {
+    this.getAllProfileHandler = this.getAllProfileHandler.bind(this)
+    this.getProfileByIdHandler = this.getProfileByIdHandler.bind(this)
+    this.createProfileHandler = this.createProfileHandler.bind(this)
+    this.updateProfileHandler = this.updateProfileHandler.bind(this)
+    this.deleteProfileHandler = this.deleteProfileHandler.bind(this)
+    this.getstats = this.getstats.bind(this)
+  }
 
 
 async getAllProfileHandler  (req: Request, res: Response)  {
@@ -107,5 +114,15 @@ async deleteProfileHandler  (req: Request, res: Response) {
     data: deleted
   });
 }
+    async getstats(_req: Request, res: Response ){
+  const stats =  await this.profileService.exec()
 
+    successResponse(
+      res,
+      "Statistik produk berhasil diambil",
+      stats,
+      null,
+      200
+    )
+}
 }

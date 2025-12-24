@@ -1,4 +1,5 @@
 import type {  Prisma, PrismaClient, Order } from "../generated/client";
+import type { Decimal } from "../generated/internal/prismaNamespace";
 
 export interface IOrderRepository {
     list(
@@ -12,6 +13,32 @@ export interface IOrderRepository {
     create(data: Prisma.OrderCreateInput): Promise<Order>;
     update(id: number, data: Prisma.OrderUpdateInput): Promise<Order>;
     softDelete(id: number): Promise<Order>
+    findComplex(orderId: number, productId: number): Promise<Order[]>;
+            getStats(): Promise<Prisma.GetOrderAggregateType<{
+                _count: {
+                    id: true;
+                };
+                _avg: {
+                    total: true;
+                };
+                _sum: {
+                    total: true;
+                };
+                _min: {
+                    total: true;
+                };
+                _max: {
+                    total: true;
+                };
+            }>>
+            getByCategoryStats(): Promise<(Prisma.PickEnumerable<Prisma.OrderGroupByOutputType, "total"[]> & {
+                _avg: {
+                    total: Decimal | null;
+                };
+                _count: {
+                    id: number;
+                };
+            })[]>
 }
 
 export class OrderRepository implements IOrderRepository {
@@ -77,4 +104,36 @@ export class OrderRepository implements IOrderRepository {
             }
         })
     }
+
+    async findComplex(userId: number) {
+            return this.prisma.order.findMany({
+        where: {
+          OR: [
+            {
+              AND: [
+                { userId: { equals: userId } },
+              ]
+            }
+          ]
+        }
+      })
+    }
+    
+        async getStats() {
+            return await this.prisma.order.aggregate ({
+                _count: { id: true },      
+                _avg: { total: true },     
+                _sum: { total: true },     
+                _min: { total: true },     
+                _max: { total: true }    
+            })
+        }
+    
+        async getByCategoryStats() {
+            return await this.prisma.order.groupBy ({
+                by: ['total'],
+                _count: { id: true },
+                _avg: { total: true }
+            })
+        }
 }

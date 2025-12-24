@@ -13,7 +13,14 @@ export interface IUserController {
 }
 
 export class UserController implements IUserController {
-  constructor (private userService : IUserService) {}
+  constructor (private userService : IUserService) {
+    this.getAllUserHandler = this.getAllUserHandler.bind(this)
+    this.getUserByIdHandler = this.getUserByIdHandler.bind(this)
+    this.createUserHandler = this.createUserHandler.bind(this)
+    this.updateUserHandler = this.updateUserHandler.bind(this)
+    this.deleteUserHandler = this.deleteUserHandler.bind(this)
+    this.getstats = this.getstats.bind(this)
+  }
 
 
 async getAllUserHandler  (req: Request, res: Response)  {
@@ -101,6 +108,18 @@ async deleteUserHandler  (req: Request, res: Response) {
     message: "User berhasil dihapus",
     data: deleted
   });
+}
+
+  async getstats(_req: Request, res: Response ){
+  const stats =  await this.userService.exec()
+
+    successResponse(
+      res,
+      "Statistik produk berhasil diambil",
+      stats,
+      null,
+      200
+    )
 }
 
 }

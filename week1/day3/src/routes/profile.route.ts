@@ -17,6 +17,7 @@ const controller = new ProfileController(service)
 
 
 router.get('/', controller.getAllProfileHandler)
+router.get('/stats', controller.getstats)
 
 router.get('/:id',validate(getProfileByIdValidation), controller.getProfileByIdHandler);
 

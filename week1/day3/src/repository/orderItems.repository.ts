@@ -1,4 +1,5 @@
 import type {  Prisma, PrismaClient, OrderItems } from "../generated/client";
+import type { Decimal } from "../generated/internal/prismaNamespace";
 
 export interface IOrderItemsRepository {
     list(
@@ -12,6 +13,32 @@ export interface IOrderItemsRepository {
     create(data: Prisma.OrderItemsCreateInput): Promise<OrderItems>;
     update(id: number, data: Prisma.OrderItemsUpdateInput): Promise<OrderItems>;
     softDelete(id: number): Promise<OrderItems>
+    findComplex(orderId: number, productId: number): Promise<OrderItems[]>;
+        getStats(): Promise<Prisma.GetOrderItemsAggregateType<{
+            _count: {
+                id: true;
+            };
+            _avg: {
+                priceAtTime: true;
+            };
+            _sum: {
+                quantity: true;
+            };
+            _min: {
+                priceAtTime: true;
+            };
+            _max: {
+                priceAtTime: true;
+            };
+        }>>
+        getByCategoryStats(): Promise<(Prisma.PickEnumerable<Prisma.OrderItemsGroupByOutputType, "priceAtTime"[]> & {
+            _avg: {
+                priceAtTime: Decimal | null;
+            };
+            _count: {
+                id: number;
+            };
+        })[]>
 }
 
 export class OrderItemsRepository implements IOrderItemsRepository {
@@ -75,4 +102,42 @@ export class OrderItemsRepository implements IOrderItemsRepository {
             }
         })
     }
+    
+    async findComplex(orderId: number, productId: number) {
+            return this.prisma.orderItems.findMany({
+        where: {
+          OR: [
+            {
+              AND: [
+                { orderId: { equals: orderId } },
+                { productId: { equals: productId } },
+              ],
+            },
+            {
+              product: {
+                category: { name: 'aksesoris' },
+              },
+            },
+          ],
+        },
+      });
+    }
+    
+        async getStats() {
+            return await this.prisma.orderItems.aggregate ({
+                _count: { id: true },      
+                _avg: { priceAtTime: true },     
+                _sum: { quantity: true },     
+                _min: { priceAtTime: true },     
+                _max: { priceAtTime: true }    
+            })
+        }
+    
+        async getByCategoryStats() {
+            return await this.prisma.orderItems.groupBy ({
+                by: ['priceAtTime'],
+                _count: { id: true },
+                _avg: { priceAtTime: true }
+            })
+        }
 }

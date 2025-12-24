@@ -9,12 +9,19 @@ export interface IProductController {
   createProductHandler(req: Request, res: Response) : Promise<void>
   updateProductHandler(req: Request, res: Response) : Promise<void>
   deleteProductHandler (req: Request, res: Response) : Promise<void>
-
+  getstats(req: Request, res: Response ) : Promise<void>
 }
 
 export class ProductController implements IProductController {
-  constructor (private productService : IProductService) {}
-
+  constructor (private productService : IProductService) {
+    this.getAllProductHandler = this.getAllProductHandler.bind(this)
+    this.getProductByIdHandler = this.getProductByIdHandler.bind(this)
+    this.createProductHandler = this.createProductHandler.bind(this)
+    this.updateProductHandler = this.updateProductHandler.bind(this)
+    this.deleteProductHandler = this.deleteProductHandler.bind(this)
+    this.getstats = this.getstats.bind(this)
+  }
+    
 
 async getAllProductHandler  (req: Request, res: Response)  {
     const page = Number(req.query.page) || 1
@@ -107,4 +114,16 @@ async deleteProductHandler  (req: Request, res: Response) {
   });
 }
 
+async getstats(_req: Request, res: Response ){
+  const stats =  await this.productService.exec()
+
+    successResponse(
+      res,
+      "Statistik produk berhasil diambil",
+      stats,
+      null,
+      200
+    )
+}
+    
 }

@@ -26,6 +26,7 @@ export interface IProfileService {
   createProfile(data: {name: string, gender: string, address: string, profile_picture_url: string,  userId: number }): Promise<Profile> 
   updateProfile(id: string, data: Partial<Profile>) : Promise <Profile>
   deleteProfile(id: string) : Promise<Profile>
+  exec(): Promise<{ overview: any, byCategory: any}>
 }
 
 export class ProfileService implements IProfileService { 
@@ -92,4 +93,14 @@ const numId = parseInt (id)
 
     return await this.profileRepo.softDelete(numId)
 }
+
+    async exec() {
+    const stats = await this.profileRepo.getStats()
+    const CategoryStats = await this.profileRepo.getByCategoryStats()
+
+    return {
+      overview: stats,
+      byCategory: CategoryStats
+    }
+  }
 }

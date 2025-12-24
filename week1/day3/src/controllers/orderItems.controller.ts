@@ -13,7 +13,14 @@ export interface IOrderItemsController {
 }
 
 export class OrderItemsController implements IOrderItemsController {
-  constructor (private orderItemsService : IOrderItemsService) {}
+  constructor (private orderItemsService : IOrderItemsService) {
+    this.getAllOrderItemsHandler = this.getAllOrderItemsHandler.bind(this)
+    this.getOrderItemsByIdHandler = this.getOrderItemsByIdHandler.bind(this)
+    this.createOrderItemsHandler = this.createOrderItemsHandler.bind(this)
+    this.updateOrderItemsHandler = this.updateOrderItemsHandler.bind(this)
+    this.deleteOrderItemsHandler = this.deleteOrderItemsHandler.bind(this)
+    this.getstats = this.getstats.bind(this)
+  }
 
 
 async getAllOrderItemsHandler  (req: Request, res: Response)  {
@@ -101,6 +108,18 @@ async deleteOrderItemsHandler  (req: Request, res: Response) {
     message: "OrderItems berhasil dihapus",
     data: deleted
   });
+}
+
+async getstats(_req: Request, res: Response ){
+  const stats =  await this.orderItemsService.exec()
+
+    successResponse(
+      res,
+      "Statistik produk berhasil diambil",
+      stats,
+      null,
+      200
+    )
 }
 
 }

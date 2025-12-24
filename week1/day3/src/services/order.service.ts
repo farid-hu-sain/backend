@@ -35,6 +35,7 @@ export interface IOrderService {
   createOrder(data: {userId: number, total: number, orderItems: number}): Promise<Order> 
   updateOrder(id: string, data: Partial<Order>) : Promise <Order>
   deleteOrder(id: string) : Promise<Order>
+  exec(): Promise<{ overview: any, byCategory: any}>
 }
 
 export const checkoutOrder = async (data: CreateOrder, userId: number) => {
@@ -173,4 +174,14 @@ const numId = parseInt (id)
 
     return await this.orderRepo.softDelete(numId)
 }
+
+  async exec() {
+    const stats = await this.orderRepo.getStats()
+    const CategoryStats = await this.orderRepo.getByCategoryStats()
+
+    return {
+      overview: stats,
+      byCategory: CategoryStats
+    }
+  }
 }

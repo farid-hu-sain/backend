@@ -23,6 +23,7 @@ export interface ICategoryService {
   createCategory(data: {name: string }): Promise<Category> 
   updateCategory(id: string, data: Partial<Category>) : Promise <Category>
   deleteCategory(id: string) : Promise<Category>
+  exec(): Promise<{ overview: any, byCategory: any}>
 }
 
 export class CategoryService implements ICategoryService { 
@@ -85,4 +86,14 @@ const numId = parseInt (id)
 
     return await this.categoryRepo.softDelete(numId)
 }
+
+  async exec() {
+    const stats = await this.categoryRepo.getStats()
+    const CategoryStats = await this.categoryRepo.getByCategoryStats()
+
+    return {
+      overview: stats,
+      byCategory: CategoryStats
+    }
+  }
 }

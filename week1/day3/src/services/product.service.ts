@@ -25,6 +25,7 @@ export interface IProductService {
   createProduct(data: {name: string, descrption?: string, price: number, stock: number, image: string, cateoryId?: number }): Promise<Product> 
   updateProduct(id: string, data: Partial<Product>) : Promise <Product>
   deleteProduct(id: string) : Promise<Product>
+  exec(): Promise<{ overview: any, byCategory: any}>
 }
 
 export class ProductService implements IProductService { 
@@ -89,4 +90,14 @@ const numId = parseInt (id)
 
     return await this.productRepo.softDelete(numId)
 }
+
+  async exec() {
+    const stats = await this.productRepo.getStats()
+    const CategoryStats = await this.productRepo.getProductsByCategoryStats()
+
+    return {
+      overview: stats,
+      byCategory: CategoryStats
+    }
+  }
 }

@@ -24,6 +24,7 @@ export interface IOrderItemsService {
   createOrderItems(data: {orderId: number, productId: number, quantity: number, priceAtTime: number}): Promise<OrderItems> 
   updateOrderItems(id: string, data: Partial<OrderItems>) : Promise <OrderItems>
   deleteOrderItems(id: string) : Promise<OrderItems>
+  exec(): Promise<{ overview: any, byCategory: any}>
 }
 
 export class OrderItemsService implements IOrderItemsService { 
@@ -91,4 +92,13 @@ const numId = parseInt (id)
 
     return await this.orderItemsRepo.softDelete(numId)
 }
+    async exec() {
+    const stats = await this.orderItemsRepo.getStats()
+    const CategoryStats = await this.orderItemsRepo.getByCategoryStats()
+
+    return {
+      overview: stats,
+      byCategory: CategoryStats
+    }
+  }
 }

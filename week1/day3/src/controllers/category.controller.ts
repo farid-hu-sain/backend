@@ -13,7 +13,14 @@ export interface ICategoryController {
 }
 
 export class CategoryController implements ICategoryController {
-  constructor (private categoryService : ICategoryService) {}
+  constructor (private categoryService : ICategoryService) {
+    this.getAllCategoryHandler = this.getAllCategoryHandler.bind(this)
+    this.getCategoryByIdHandler = this.getCategoryByIdHandler.bind(this)
+    this.createCategoryHandler = this.createCategoryHandler.bind(this)
+    this.updateCategoryHandler = this.updateCategoryHandler.bind(this)
+    this.deleteCategoryHandler = this.deleteCategoryHandler.bind(this)
+    this.getstats = this.getstats.bind(this)
+  }
 
 
 async getAllCategoryHandler  (req: Request, res: Response)  {
@@ -100,4 +107,15 @@ async deleteCategoryHandler  (req: Request, res: Response) {
   });
 }
 
+  async getstats(_req: Request, res: Response ){
+  const stats =  await this.categoryService.exec()
+
+    successResponse(
+      res,
+      "Statistik produk berhasil diambil",
+      stats,
+      null,
+      200
+    )
+}
 }

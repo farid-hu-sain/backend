@@ -17,6 +17,7 @@ const controller = new ProductController(service)
 
 
 router.get('/', controller.getAllProductHandler)
+router.get('/stats', controller.getstats)
 
 router.get('/:id',validate(getProductByIdValidation), controller.getProductByIdHandler);
 
@@ -25,5 +26,7 @@ router.post('/',authenticate, upload.single("image"), validate(createProductVali
 router.put('/:id', controller.updateProductHandler)
 
 router.delete('/:id', controller.deleteProductHandler);
+
+
 
 export default router

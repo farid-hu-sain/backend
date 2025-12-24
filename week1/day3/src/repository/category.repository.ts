@@ -12,6 +12,22 @@ export interface ICategoryRepository {
     create(data: Prisma.CategoryCreateInput): Promise<Category>;
     update(id: number, data: Prisma.CategoryUpdateInput): Promise<Category>;
     softDelete(id: number): Promise<Category>
+    getStats(): Promise<Prisma.GetCategoryAggregateType<{
+        _count: {
+            id: true;
+        };
+        _min: {
+            createdAt: true;
+        };
+        _max: {
+            createdAt: true;
+        };
+    }>>
+    getByCategoryStats(): Promise<(Prisma.PickEnumerable<Prisma.CategoryGroupByOutputType, "name"[]> & {
+        _count: {
+            id: number;
+        };
+    })[]>
 }
 
 export class CategoryRepository implements ICategoryRepository {
@@ -73,6 +89,31 @@ export class CategoryRepository implements ICategoryRepository {
             data: {
                 deletedAt: new Date()
             }
+        })
+    }
+
+    async findComplex(name: string) {
+  return this.prisma.category.findMany({
+    where: {
+      OR: [
+        { name: name },
+      ],
+    },
+  });
+}
+
+    async getStats() {
+        return await this.prisma.category.aggregate ({
+            _count: { id: true },          
+            _min: { createdAt: true },     
+            _max: { createdAt: true }    
+        })
+    }
+
+    async getByCategoryStats() {
+        return await this.prisma.category.groupBy ({
+            by: ['name'],
+            _count: { id: true },
         })
     }
 }

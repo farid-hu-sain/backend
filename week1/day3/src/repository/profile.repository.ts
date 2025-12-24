@@ -12,6 +12,23 @@ export interface IProfileRepository {
     create(data: Prisma.ProfileCreateInput): Promise<Profile>;
     update(id: number, data: Prisma.ProfileUpdateInput): Promise<Profile>;
     softDelete(id: number): Promise<Profile>
+    findComplex(name: string): Promise<Profile[]>;
+        getStats(): Promise<Prisma.GetProfileAggregateType<{
+            _count: {
+                id: true;
+            };
+            _min: {
+                createdAt: true;
+            };
+            _max: {
+                createdAt: true;
+            };
+        }>>
+        getByCategoryStats(): Promise<(Prisma.PickEnumerable<Prisma.ProfileGroupByOutputType, "name"[]> & {
+            _count: {
+                id: number;
+            };
+        })[]>
 }
 
 export class ProfileRepository implements IProfileRepository {
@@ -74,6 +91,31 @@ export class ProfileRepository implements IProfileRepository {
             data: {
                 deletedAt: new Date()
             }
+        })
+    }
+
+    async findComplex(profilename: string) {
+  return this.prisma.profile.findMany({
+    where: {
+      OR: [
+        { name: profilename },
+      ],
+    },
+  });
+}
+
+    async getStats() {
+        return await this.prisma.profile.aggregate ({
+            _count: { id: true },          
+            _min: { createdAt: true },     
+            _max: { createdAt: true }    
+        })
+    }
+
+    async getByCategoryStats() {
+        return await this.prisma.profile.groupBy ({
+            by: ['name'],
+            _count: { id: true },
         })
     }
 }

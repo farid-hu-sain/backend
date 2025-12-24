@@ -14,6 +14,7 @@ const controller = new OrderItemsController(service)
 const router = Router()
 
 router.get('/', controller.getAllOrderItemsHandler)
+router.get('/stats', controller.getstats)
 
 router.get('/:id',validate(getOrderItemsByIdValidation), controller.getOrderItemsByIdHandler);
 
