@@ -12,7 +12,7 @@ export interface IUserRepository {
     create(data: Prisma.UserCreateInput): Promise<User>;
     update(id: number, data: Prisma.UserUpdateInput): Promise<User>;
     softDelete(id: number): Promise<User>;
-    findComplex(username: string): Promise<User[]>;
+    findComplex(role: string): Promise<User[]>;
     getStats(): Promise<Prisma.GetUserAggregateType<{
         _count: {
             id: true;
@@ -24,7 +24,7 @@ export interface IUserRepository {
             createdAt: true;
         };
     }>>
-    getByCategoryStats(): Promise<(Prisma.PickEnumerable<Prisma.UserGroupByOutputType, "username"[]> & {
+    getByCategoryStats(): Promise<(Prisma.PickEnumerable<Prisma.UserGroupByOutputType, "role"[]> & {
         _count: {
             id: number;
         };
@@ -115,7 +115,7 @@ export class UserRepository implements IUserRepository {
 
     async getByCategoryStats() {
         return await this.prisma.user.groupBy ({
-            by: ['username'],
+            by: ['role'],
             _count: { id: true },
         })
     }

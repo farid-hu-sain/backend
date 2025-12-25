@@ -11,6 +11,8 @@ import orderItemRouter from "./routes/orderItems.routes"
 import productRouter from "./routes/product.route"
 import authRouter from "./routes/auth.route"
 import profileRouter from "./routes/profile.route"
+import swaggerUI from 'swagger-ui-express'
+import swaggerSpec from "./utils/swagger";
 
 const app: Application = express()
 
@@ -38,7 +40,11 @@ app.get('/', (_req: Request, res: Response) => {
     },
   )
 })
+app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerSpec))
 
+// app.get('/api-docs', (_req:Request, res: Response) => {
+//   res.redirect('/api-docs')
+// })
 app.use('/api/product', productRouter)
 app.use('/api/category', categoryRouter)
 app.use('/api/order', orderRouter)
